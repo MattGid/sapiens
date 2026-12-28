@@ -81,6 +81,18 @@ export function yasAlan(): Float32Array<ArrayBuffer> { const b = (temel ??= teme
     // Roll the vermilion forward without splitting the lip seam.
     o[j+2] += mm * 1.45 * ease(-74,-60,y) * ease(-37,-48,y) * ease(34,18,ax) * ease(90,102,z);
     o[j] -= 0.0060 * s * ear; o[j + 1] -= 0.060 * 0.001 * y * ear;
+    // Age 32 clay study. Local corrections in mm, symmetrised across the sagittal plane.
+    // The oblique reference has a 25px tip/upper-lip offset over 355px tip/chin height.
+    // Restrict corrections to anterior tissue and preserve the orbital and oral seams.
+    const pad = ease(55, 83, z);
+    const ridge = ease(-29,-18,y) * ease(25,9,y) * ease(18,5,ax) * ease(87,105,z);
+    const orbit = ease(21,33,y)*ease(54,39,y)*ease(5,16,ax)*ease(63,41,ax)*pad;
+    const malar = ease(-44,-21,y)*ease(7,-7,y)*ease(19,36,ax)*ease(64,50,ax)*pad;
+    const plane = ease(-98,-76,y)*ease(-27,-51,y)*ease(28,48,ax)*ease(-4,46,z);
+    const mental = ease(-120,-100,y)*ease(-63,-81,y)*ease(39,15,ax)*ease(54,81,z);
+    o[j] += mm * s * (0.85 * malar - 2.35 * plane - 0.65 * ridge * ease(2,10,ax));
+    o[j+2] += mm * (1.7 * ridge + 1.1 * tip + 1.55 * orbit + 1.0 * malar - 1.45 * mental);
+    o[j+1] += mm * (1.1 * malar - 1.0 * tip + 0.6 * orbit);
   }
   return o; }
 /** O yaşın göz küresi merkezleri, m. */
