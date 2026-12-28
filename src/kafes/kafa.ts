@@ -44,8 +44,30 @@ export function yasAlan(): Float32Array<ArrayBuffer> { const b = (temel ??= teme
   const young = b.kur(24), ease = (lo: number, hi: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - lo) / (hi - lo))); return t * t * (3 - 2 * t); };
   for (let i = 0; i < a.length; i++) {
     const v = 3 * a[i], j = n + 3 * i, x = young[v], y = young[v + 1], z = young[v + 2];
-    const w = ease(-139, -109, y) * ease(-65, -84, y) * ease(15, 48, z);
-    o[j] -= 0.000105 * x * w; o[j + 1] -= 0.009 * w * ease(64, 21, Math.abs(x));
+    const ax = Math.abs(x), s = Math.sign(x);
+    // Multi-view likeness sculpt: compact oval jaw, slightly projected chin, and a slim straight nose.
+    // Displacements remain continuous and leave the calibrated root topology untouched.
+    const jaw = ease(-138, -105, y) * ease(-62, -84, y) * ease(14, 48, z);
+    o[j] -= 0.000053 * x * jaw;
+    o[j + 1] -= 0.0060 * jaw * ease(65, 22, ax);
+    o[j + 2] += 0.0018 * jaw * ease(38, 10, ax) * ease(72, 92, z);
+    const ala = ease(-37, -27, y) * ease(-8, -18, y) * ease(34, 12, ax) * ease(86, 101, z);
+    const tip = ease(-32, -19, y) * ease(2, -13, y) * ease(17, 3, ax) * ease(108, 120, z);
+    o[j] -= 0.000090 * x * ala; o[j + 2] -= 0.0027 * tip; o[j + 1] += 0.00115 * tip;
+    const bridge = ease(-14, 2, y) * ease(28, 14, y) * ease(14, 5, ax) * ease(92, 109, z);
+    o[j] -= 0.000075 * x * bridge; o[j + 2] -= 0.00115 * bridge;
+    const cheek = ease(-58, -35, y) * ease(3, -15, y) * ease(17, 32, ax) * ease(66, 46, ax) * ease(47, 79, z);
+    o[j + 2] += 0.0027 * cheek; o[j] += 0.0012 * s * cheek;
+    // A broader smiling mouth; fade smoothly to the cheek and nose.
+    const mouth = ease(-73, -56, y) * ease(-35, -47, y) * ease(9, 23, ax) * ease(50, 33, ax) * ease(71, 92, z);
+    o[j] += 0.0023 * s * mouth;
+    // Reduce the prominent supraorbital ridge without changing the eye spheres or lids.
+    const brow = ease(25, 34, y) * ease(58, 43, y) * ease(4, 15, ax) * ease(65, 42, ax) * ease(65, 88, z);
+    o[j + 2] -= 0.0018 * brow;
+    const forehead = ease(57, 77, y) * ease(129, 100, y) * ease(20, 62, z) * ease(72, 38, ax);
+    o[j + 1] -= 0.0032 * forehead;
+    const ear = ease(69, 83, ax) * ease(-47, -31, y) * ease(56, 37, y) * ease(45, 12, z) * ease(-46, -27, z);
+    o[j] -= 0.0034 * s * ear; o[j + 1] -= 0.060 * 0.001 * y * ear;
   }
   return o; }
 /** O yaşın göz küresi merkezleri, m. */
