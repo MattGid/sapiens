@@ -201,14 +201,14 @@ fn kirpikKapali(kp: f32, i: u32, T: vec3f, K0: vec3f, y58: f32 /* 58'in payı: a
   let portraitAdult = smoothstep(15.0, 26.0, portraitAge);
   let crown = smoothstep(83.0, 115.0, kirY.y) * (1.0 - smoothstep(45.0, 68.0, abs(kirY.x)));
   let fore = crown * smoothstep(-20.0, 58.0, kirY.z);
-  let quiff = fore * (0.45 + 0.55 * exp(-((kirY.x + 18.0) * (kirY.x + 18.0)) / 900.0));
+  let quiff = fore * (0.20 + 0.80 * exp(-((kirY.x + 30.0) * (kirY.x + 30.0)) / 570.0));
   let beardChin = smoothstep(-124.0, -104.0, kirY.y) * smoothstep(-62.0, -76.0, kirY.y) * smoothstep(52.0, 25.0, abs(kirY.x)) * smoothstep(34.0, 66.0, kirY.z);
   let moustache = smoothstep(-63.0, -49.0, kirY.y) * smoothstep(-31.0, -41.0, kirY.y) * smoothstep(36.0, 21.0, abs(kirY.x)) * smoothstep(75.0, 88.0, kirY.z);
   let jawBeard = smoothstep(-123.0, -96.0, kirY.y) * smoothstep(-48.0, -78.0, kirY.y) * smoothstep(71.0, 45.0, abs(kirY.x)) * smoothstep(6.0, 50.0, kirY.z);
   let beardWeight = max(max(beardChin, moustache), 0.53 * jawBeard) * portraitAdult;
   if (tur == 0u && BR.y > 0.0) {
     let longTop = portraitAdult * crown * (1.0 - 0.6 * yasliPay());
-    BR.x = mix(BR.x, max(BR.x, 25.0 + 39.0 * quiff + 7.0 * rast(toh+71u)), longTop);
+    BR.x = mix(BR.x, max(BR.x, 21.0 + 57.0 * quiff + 7.0 * rast(toh+71u)), longTop);
     E *= mix(1.0, 0.28, longTop);
   }
   if (tur == 1u && S.y > 0.0 && BR.y > 0.0) {
@@ -222,7 +222,7 @@ fn kirpikKapali(kp: f32, i: u32, T: vec3f, K0: vec3f, y58: f32 /* 58'in payı: a
   let te = A.x + select(0.436, 0.0, tur == 3u || tur == 4u) * clamp(1.0 - sqrt(length(cross(e1, e2))) * 1e3 / S.x, -0.3, 0.5); var T0 = cos(te) * h + sin(te) * N; let Bn = -sin(te) * h + cos(te) * N; let esk = tur == 2u && E.x > 0.0; /* S kıvrımlı kaş teli: yarısından sonra kıvrım ters döner */ var KK = select(E.x, -E.x, esk) * Bn + E.y * cross(N, h); if ((tur == 3u || tur == 4u) && S.x < 0.0) { let q_ = kirpikYon(-S.x, durus(), kok0, tur == 4u, i, max(L, 1e-3), T0, KK, S.y); T0 = q_[0]; KK = q_[1]; } if (tur == 3u) { let kx = 1e3 * (transpose(durus()) * vec4f(kok0 - durus()[3].xyz, 0.0)).x; let ko = select(KAPAKORTA.zw, KAPAKORTA.xy, kx > 0.0); let kp = 1.0 - smoothstep(1.0, 6.0, 1e3 * distance(v3(ko.x), v3(ko.y))); if (kp > 0.0) { let q_ = kirpikKapali(kp, i, T0, KK, clamp(1.0 + S.x, 0.0, 1.0), kx); T0 = q_[0]; KK = q_[1]; r0 *= 1.0 + 0.9 * kp * (1.0 - 0.085 * min(floor(max(-0.5 * S.x, 0.0)), 8.0) /* gençlik, sekizde bir: gencin teli zaten kalın, kapalı gözde siyah tarak oluyordu; 58de çarpan 1 */); } } if (tur == 0u && crown > 0.01) {
     let w = portraitAdult * crown * (1.0 - 0.6 * yasliPay());
     let R = durus();
-    let sweep = normalize((0.47 + 0.40 * fore) * R[0].xyz + (0.42 + 0.98 * quiff) * R[1].xyz - (0.36 + 0.22 * fore) * R[2].xyz + 0.5 * N);
+    let sweep = normalize((0.27 + 0.42 * (1.0 - quiff)) * R[0].xyz + (0.5 + 1.35 * quiff) * R[1].xyz - (0.36 + 0.22 * fore) * R[2].xyz + 0.5 * N);
     T0 = normalize(mix(T0, sweep, w * 0.87));
     let bend = normalize(0.68 * R[0].xyz - 0.2 * R[1].xyz - 0.7 * R[2].xyz);
     KK = mix(KK, (bend - dot(bend, T0) * T0) * 32.0, w * 0.85);
