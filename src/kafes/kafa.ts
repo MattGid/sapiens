@@ -57,7 +57,20 @@ export function temelKur({ duzey = DUZEY, x0, uv0, k = kafesKur() }: Secenek = {
   // Yaş: 58'e göre farklar (`src/yas/bicim.ts`), ağırlıklarla doğrusal; göz küresi de yaşla kayar. Kapak her anahtar yaşta küreden açılır, arası onların karışımıdır (kart da aynısını toplar).
   const B0 = kapakAc(new Float64Array(Y58), S, son, adlar, merkez), dk = delikKay(Y58, son, adlar), Be = Float64Array.from(B0, (v, j) => v + dk[j]), bk = ac ? burunKay(d[2]) : new Float64Array(Be.length), B = Be.map((v, j) => v + bk[j]); let farkY: Float32Array[] | undefined; const yasGoz = (yas: number): V3[] => { const g = gozKay(agirlik(yas)); return merkez.map((m, i) => m.map((v, a) => v + g[i][a]) as V3); }, farkE = (): Float32Array[] => (farkY ??= yasFark(k, d, S, Y58).map((f, i) => { const Y = Float64Array.from(Y58, (v, j) => v + f[j]); kapakAc(Y, S, son, adlar, yasGoz(ANAHTAR[SIRA[i]])); yasDuzle(ANAHTAR[SIRA[i]], Y, c.q, (v) => (adlar[son[v]] === 'g' ? 1 : /^agiz\/[DVM]\d?$/.test(adlar[son[v]]) ? 2 : 0), (v) => !/^agiz|^delik|goz\/I/.test(adlar[son[v]])); return Float32Array.from(Y, (v, j) => v - B0[j] + (DELIK_YAS[i] - 1) * dk[j]); }));
   // 58'in burnu (`burunKay`) yalnız 58'in payıyla katılır: 8, 24 ve 90 eski köşesinde, arası doğrusal. Karta giden `fark` da 58'in yeni köşesinden ölçülür.
-  const fark = () => farkE().map((f) => f.map((v, j) => v - bk[j])), kur = (yas: number, ham = false): Float64Array => { if (yas === ADAM_YAS) return new Float64Array(ham ? Y58 : B); const Y = yasKat(Be, farkE(), yas), w = agirlik(yas), c = 1 - SIRA.reduce<number>((t, s) => t + w[s], 0); if (c) for (let j = 0; j < Y.length; j++) Y[j] += c * bk[j]; return Y; }; an('hedef');
+  // Reference portrait: gentle continuous changes to the lower face.
+  const portrait = new Float64Array(B.length);
+  const ease = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let v = 0; v < B.length; v += 3) {
+    const x = B[v], y = B[v + 1], z = B[v + 2], region = adlar[son[v / 3]];
+    if (/^(agiz|goz|delik|kulak)/.test(region)) continue;
+    const jaw = ease(-142, -111, y) * ease(-62, -88, y) * ease(10, 48, z);
+    portrait[v] -= 0.105 * x * jaw;
+    portrait[v + 1] -= 7.2 * jaw * ease(64, 20, Math.abs(x));
+    const cheek = ease(-69, -42, y) * ease(11, -13, y) * ease(22, 42, Math.abs(x)) * ease(72, 54, Math.abs(x)) * ease(12, 58, z);
+    portrait[v] += 0.045 * x * cheek;
+  }
+  const shaped = (Y: Float64Array): Float64Array => { for (let i = 0; i < Y.length; i++) Y[i] += portrait[i]; return Y; };
+  const fark = () => farkE().map((f) => f.map((v, j) => v - bk[j])), kur = (yas: number, ham = false): Float64Array => { if (yas === ADAM_YAS) return shaped(new Float64Array(ham ? Y58 : B)); const Y = yasKat(Be, farkE(), yas), w = agirlik(yas), c = 1 - SIRA.reduce<number>((t, s) => t + w[s], 0); if (c) for (let j = 0; j < Y.length; j++) Y[j] += c * bk[j]; return shaped(Y); }; an('hedef');
   // Dikişli ağ ve UV
   const kes = kesikAg(k, k); let ua: Ag4 = { n: kes.asil.length, q: kes.q, sert: new Map() }, uv = uv0 ?? tabloUv(); if (uv.length !== 2 * ua.n) throw new Error('tablo eski: node src/kafes/oturt.mjs'); for (let i = 0; i < duzey; i++) { const b = bolum(ua); uv = b.tasi(uv, 2); ua = b; }
   const F = c.q.length / 4, m = ua.n, [asil, kopya] = kopyaBul(ua.q, c.q, m, c.n); // `kopya`: ilk (asıl) kopya
