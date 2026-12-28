@@ -1,3 +1,4 @@
+import { photo32 } from '../sapiens/photo32.ts';
 /** Şablon kafa: `kafaKur(kisi)`. Kafes tablosu → üç kez (Catmull-Clark, `yontu` yüzeyine izdüşüm) → hedef adamın yer değiştirmesi (`hedef.ts`: portrelere oturtulmuş biçim), yaş → nitelikler. */
 import { type Kafa, type Maske, type V3 } from '../sozlesme/kafa.ts';
 import type { Kisi } from '../sozlesme/kisi.ts';
@@ -41,6 +42,8 @@ export const yasKonum = (yas: number): Float32Array => konumKur((temel ??= temel
 /** Kartın yaş alanı: 8, 24 ve 90'nın 58'den farkı (m, çizim sırası, art arda xyz). `yasKonum(y)` = 58 + Σ ağırlık · fark. Kare dışında, ~0,15 sn. */
 export function yasAlan(): Float32Array<ArrayBuffer> { const b = (temel ??= temelKur()), a = b.asil, n = 3 * a.length, o = new Float32Array(3 * n); b.fark().forEach((f, s) => { for (let i = 0, j = s * n; i < a.length; i++, j += 3) { const v = 3 * a[i]; o[j] = f[v] / 1000; o[j + 1] = f[v + 1] / 1000; o[j + 2] = f[v + 2] / 1000; } });
   // Offset the 24-year morph after the root tables are generated, leaving the calibrated base mesh untouched.
+  const [noseWidth, smileWidth, chinLength, hairHeight, cornerY] = photo32.deltaMM;
+  const mm = 0.001 / agirlik(32)[1];
   const young = b.kur(24), ease = (lo: number, hi: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - lo) / (hi - lo))); return t * t * (3 - 2 * t); };
   for (let i = 0; i < a.length; i++) {
     const v = 3 * a[i], j = n + 3 * i, x = young[v], y = young[v + 1], z = young[v + 2];
@@ -67,6 +70,15 @@ export function yasAlan(): Float32Array<ArrayBuffer> { const b = (temel ??= teme
     const forehead = ease(57, 77, y) * ease(129, 100, y) * ease(20, 62, z) * ease(72, 38, ax);
     o[j + 1] -= 0.0054 * forehead;
     const ear = ease(69, 83, ax) * ease(-47, -31, y) * ease(56, 37, y) * ease(45, 12, z) * ease(-46, -27, z);
+    // Damped residuals in millimetres, measured against the previous smiling render.
+    o[j] += mm * s * (0.45 * noseWidth * ala * ease(3,13,ax) + 0.4 * smileWidth * mouth);
+    o[j+1] -= mm * (0.65 * chinLength * jaw * ease(62,22,ax) + 0.95 * cornerY * mouth - hairHeight * forehead);
+    const lower = ease(-87,-68,y) * ease(-22,-48,y) * ease(35,55,ax) * ease(6,45,z);
+    const row = Math.min(35,Math.max(28,Math.round((551+(17-y)*206/63.8-450)/10)));
+    const widthError = photo32.width[row]! - (2.01 - 0.014 * (row-28));
+    o[j] += mm * s * lower * Math.max(-3,Math.min(3,25 * widthError));
+    // Roll the vermilion forward without splitting the lip seam.
+    o[j+2] += mm * 1.45 * ease(-74,-60,y) * ease(-37,-48,y) * ease(34,18,ax) * ease(90,102,z);
     o[j] -= 0.0060 * s * ear; o[j + 1] -= 0.060 * 0.001 * y * ear;
   }
   return o; }
