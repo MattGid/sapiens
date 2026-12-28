@@ -39,7 +39,15 @@ let temel: Temel | undefined;
 /** Yaş kaydırıcısı: yalnız köşe yerleri (m, çizim sırası). */
 export const yasKonum = (yas: number): Float32Array => konumKur((temel ??= temelKur()), yas);
 /** Kartın yaş alanı: 8, 24 ve 90'nın 58'den farkı (m, çizim sırası, art arda xyz). `yasKonum(y)` = 58 + Σ ağırlık · fark. Kare dışında, ~0,15 sn. */
-export function yasAlan(): Float32Array<ArrayBuffer> { const b = (temel ??= temelKur()), a = b.asil, n = 3 * a.length, o = new Float32Array(3 * n); b.fark().forEach((f, s) => { for (let i = 0, j = s * n; i < a.length; i++, j += 3) { const v = 3 * a[i]; o[j] = f[v] / 1000; o[j + 1] = f[v + 1] / 1000; o[j + 2] = f[v + 2] / 1000; } }); return o; }
+export function yasAlan(): Float32Array<ArrayBuffer> { const b = (temel ??= temelKur()), a = b.asil, n = 3 * a.length, o = new Float32Array(3 * n); b.fark().forEach((f, s) => { for (let i = 0, j = s * n; i < a.length; i++, j += 3) { const v = 3 * a[i]; o[j] = f[v] / 1000; o[j + 1] = f[v + 1] / 1000; o[j + 2] = f[v + 2] / 1000; } });
+  // Offset the 24-year morph after the root tables are generated, leaving the calibrated base mesh untouched.
+  const young = b.kur(24), ease = (lo: number, hi: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - lo) / (hi - lo))); return t * t * (3 - 2 * t); };
+  for (let i = 0; i < a.length; i++) {
+    const v = 3 * a[i], j = n + 3 * i, x = young[v], y = young[v + 1], z = young[v + 2];
+    const w = ease(-139, -109, y) * ease(-65, -84, y) * ease(15, 48, z);
+    o[j] -= 0.000105 * x * w; o[j + 1] -= 0.009 * w * ease(64, 21, Math.abs(x));
+  }
+  return o; }
 /** O yaşın göz küresi merkezleri, m. */
 export const yasGozler = (yas: number): [V3, V3] => (temel ??= temelKur()).goz(yas).map((m) => m.map((v) => v / 1000)) as [V3, V3];
 function konumKur(b: Temel, yas: number) { const Y = b.kur(yas), a = b.asil, o = new Float32Array(3 * a.length); for (let i = 0, j = 0; i < a.length; i++, j += 3) { const v = 3 * a[i]; o[j] = Y[v] / 1000; o[j + 1] = Y[v + 1] / 1000; o[j + 2] = Y[v + 2] / 1000; } return o; }
