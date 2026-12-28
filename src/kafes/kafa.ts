@@ -84,6 +84,8 @@ export function yasAlan(): Float32Array<ArrayBuffer> { const b = (temel ??= teme
     [95.1,95,94.6,93.9,92.8,91.2,89,86.2,82.8,78.7,73.5,66.7,59.9]
   ];
   const neutral32 = b.kur(32), prior32 = o.slice(n,2*n);
+  const residual = new Float32Array(a.length), confidence = new Float32Array(a.length);
+  const sum = new Float64Array(455), weights = new Float64Array(455);
   const young = b.kur(24), ease = (lo: number, hi: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - lo) / (hi - lo))); return t * t * (3 - 2 * t); };
   for (let i = 0; i < a.length; i++) {
     const v = 3 * a[i], j = n + 3 * i, x = young[v], y = young[v + 1], z = young[v + 2];
@@ -135,8 +137,29 @@ export function yasAlan(): Float32Array<ArrayBuffer> { const b = (temel ??= teme
       const seal = ease(1,1.55,Math.hypot(u32/30,(h32+51)/15));
       const noseSafe = ease(0.7,1.45, Math.hypot(u32/18,(h32+26)/7));
       const falloff = edge*lids*seal*noseSafe*ease(20,9,Math.abs(target-d32));
-      o[j+2] += mm*falloff*5.2*Math.tanh((target-d32)/7.5);
+      residual[i] = 5.2*Math.tanh((target-d32)/7.5);
+      confidence[i] = falloff;
+      const k = Math.round((h32+95)/5)*13 + Math.round(u32/5);
+      sum[k] += falloff*residual[i]; weights[k] += falloff;
     }
+  }
+  // Smooth displacements (not positions) so the fitted envelope preserves local sculpt detail.
+  for (let i=0;i<a.length;i++) {
+    if (!confidence[i]) continue;
+    const v=3*a[i], j=n+3*i;
+    const cx=Math.abs(neutral32[v]+(o[j]-prior32[j-n])/mm)/5;
+    const cy=(neutral32[v+1]+(o[j+1]-prior32[j-n+1])/mm+95)/5;
+    let total=0, mass=0;
+    for(let r=Math.max(0,Math.floor(cy)-5);r<=Math.min(34,Math.ceil(cy)+5);r++){
+      for(let c=Math.max(0,Math.floor(cx)-5);c<=Math.min(12,Math.ceil(cx)+5);c++){
+        const k=r*13+c;
+        if(weights[k]<0.01) continue;
+        const w=Math.exp(-((r-cy)**2+(c-cx)**2)/5.8);
+        total+=w*sum[k]/weights[k];mass+=w;
+      }
+    }
+    const noseGuard=0.20+0.80*ease(18,35,Math.hypot(cx*5,(cy*5-78)));
+    o[j+2]+=mm*confidence[i]*noseGuard*total/Math.max(1,mass);
   }
   return o; }
 /** O yaşın göz küresi merkezleri, m. */
