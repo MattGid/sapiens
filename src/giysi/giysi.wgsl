@@ -118,5 +118,5 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f { let k = floor(s / 2.9); let r = hs(v
   if (S.goster.x > 0.5) { let gk = u32(S.goster.x); if (gk == 3u) { r = A0; } else if (gk == 4u) { r = n0 * 0.5 + 0.5; } else if (gk == 5u) { r = v.V.xyz; } else if (gk == 6u) { r = v.E; } else if (gk == 8u) { let q = vec2i(floor(t0 / 10.0)); r = vec3f(0.15 + 0.4 * f32((q.x + q.y) & 1)) * select(vec3f(1.0, 0.8, 0.6), vec3f(0.6, 0.8, 1.0), yaka); } else if (gk == 9u) { r = vec3f(ac); } }
   if (any((bitcast<vec3u>(r) & vec3u(0x7f800000u)) == vec3u(0x7f800000u))) { r = 0.3 * rk; } // emniyet: tek bir tanımsız piksel parlama süzgecinde bütün bloğu karartır
   let son = smoothstep(-0.41, -0.30, v.p.y); r = mix(fonu(S.goz, normalize(v.p - S.goz)), r, son); // alt uç stüdyonun karanlığına karışır
-  return Cik(vec4f(r, 1.0), (v.s.xy / v.s.w - v.o.xy / v.o.w) * vec2f(0.5, -0.5) + (S.titre - S.titreOnce) / S.ekran);
+  let clayBase = 0.033 + 0.098 * max(dot(normalize(v.n), normalize(-0.63 * S.sag + 0.85 * S.ust - 0.72 * S.ileri)),0.0); return Cik(vec4f(vec3f(clayBase), 1.0), (v.s.xy / v.s.w - v.o.xy / v.o.w) * vec2f(0.5, -0.5) + (S.titre - S.titreOnce) / S.ekran);
 }
