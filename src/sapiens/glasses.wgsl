@@ -17,16 +17,16 @@ fn glassPath(part: u32, t: f32) -> vec3f {
   if (part < 2u) {
     let a = t * 2.0 * PI;
     let c = cos(a); let s = sin(a);
-    let dx = sign(c) * pow(abs(c), 0.87);
-    let dy = sign(s) * pow(abs(s), 0.82);
-    let x = 35.5 + 28.3 * dx;
-    return vec3f(side * x, 15.5 + 21.8 * dy + 1.4 * dx, 113.0 - 0.24 * x - 0.0016 * x * x);
+    let dx = sign(c) * pow(abs(c), 0.84);
+    let dy = sign(s) * pow(abs(s), 0.87);
+    let x = 34.3 + 27.2 * dx;
+    return vec3f(side * x, 15.0 + 20.2 * dy + 1.05 * dx + 1.2 * dy * dx, 113.0 - 0.24 * x - 0.0016 * x * x);
   }
   if (part == 2u) {
-    return vec3f(mix(-13.0, 13.0, t), 28.5 + 1.6 * sin(PI * t), 109.6 + 2.6 * sin(PI * t));
+    return vec3f(mix(-13.0, 13.0, t), 28.0 + 1.75 * sin(PI * t), 109.6 + 2.6 * sin(PI * t));
   }
   // The temples turn back over the ear rather than floating in front of the head.
-  return vec3f(side * (60.0 + 17.0 * sin(0.5 * PI * t) - 7.0 * smoothstep(0.71, 0.95, t)), 29.0 - 1.5 * t - 9.0 * smoothstep(0.88, 1.0, t), 93.0 - 111.0 * t);
+  return vec3f(side * (58.1 + 18.9 * sin(0.5 * PI * t) - 7.0 * smoothstep(0.71, 0.95, t)), 29.0 - 1.5 * t - 9.0 * smoothstep(0.88, 1.0, t), 93.0 - 111.0 * t);
 }
 @vertex fn vs(@builtin(vertex_index) i: u32) -> GlassV {
   let corners = array<vec2u,6>(vec2u(0,0),vec2u(1,0),vec2u(0,1),vec2u(0,1),vec2u(1,0),vec2u(1,1));
@@ -41,8 +41,8 @@ fn glassPath(part: u32, t: f32) -> vec3f {
   let u = normalize(cross(tangent, r));
   let n = r * cos(a) + u * sin(a);
   let top = smoothstep(14.0,37.0,c.y);
-  let width = select(select(2.6, 3.1, part == 2u), mix(1.45,3.15,top), part < 2u);
-  let thickness = select(1.65, 2.4, part < 2u);
+  let width = select(select(2.15, 2.6, part == 2u), mix(1.02,1.75,top) + 1.5 * smoothstep(53.0,60.0,abs(c.x)) * top, part < 2u);
+  let thickness = select(1.45, 1.7, part < 2u);
   let local = (c + r * cos(a) * width + u * sin(a) * thickness) * 0.001;
   let eyeCenter = 0.5 * (gozler[0].xyz + gozler[2].xyz);
   let rot = mat3x3f(durus[0].xyz,durus[1].xyz,durus[2].xyz);
@@ -64,7 +64,7 @@ fn glassPath(part: u32, t: f32) -> vec3f {
     let halfv = normalize(light+view);
     let diffuse = max(dot(n,light),0.0);
     let spec = pow(max(dot(n,halfv),0.0), 42.0);
-    col += (base * diffuse * 0.3 + vec3f(0.034) * spec) * min(l.L,vec3f(6.0));
+    col += (base * diffuse * 0.3 + vec3f(0.022) * spec) * min(l.L,vec3f(6.0));
   }
   let motion = (v.now.xy/max(v.now.w,0.0001)-v.prev.xy/max(v.prev.w,0.0001))*vec2f(0.5,-0.5)+(S.titre-S.titreOnce)/S.ekran;
   return GlassOut(vec4f(col,1.0),motion);

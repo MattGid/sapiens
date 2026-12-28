@@ -123,6 +123,21 @@ export function yasAlan(): Float32Array<ArrayBuffer> { const b = (temel ??= teme
     // Roll the vermilion forward without splitting the lip seam.
     o[j+2] += mm * 1.45 * ease(-74,-60,y) * ease(-37,-48,y) * ease(34,18,ax) * ease(90,102,z);
     o[j] -= 0.0060 * s * ear; o[j + 1] -= 0.060 * 0.001 * y * ear;
+    // Age 32, front portrait. Shape the zygomatic arch separately from
+    // the mandibular angle. Keep the lip seal and the eyeball contacts free.
+    const sideFace = ease(18,56,z) * ease(79,62,ax);
+    const arch = ease(22,43,ax)*ease(-49,-17,y)*ease(15,-3,y);
+    const angle = ease(13,48,ax)*ease(-108,-78,y)*ease(-39,-66,y);
+    const chinPad = ease(42,17,ax)*ease(-119,-97,y)*ease(-67,-86,y)*ease(50,80,z);
+    o[j] += mm*s*sideFace*(3.1*arch - 3.8*angle);
+    o[j+2] += mm*(1.65*arch*sideFace + 1.75*chinPad);
+    o[j+1] -= mm*1.4*chinPad;
+    // Reduce nostril show and soften the ends of the smile.
+    o[j+1] -= mm*(3.1*tip + 1.35*ala);
+    o[j] -= mm*0.056*x*ala;
+    o[j+2] += mm*(1.15*bridge + 0.9*tip);
+    o[j+1] += mm*(1.85 + 0.6*s)*mouth;
+    o[j+2] += mm*1.3*mouth;
     // Fit the already deformed neutral surface. Protect lids, nasal cavities and lip contacts.
     const u32 = Math.abs(neutral32[v] + (o[j]-prior32[j-n])/mm);
     const h32 = neutral32[v+1] + (o[j+1]-prior32[j-n+1])/mm;

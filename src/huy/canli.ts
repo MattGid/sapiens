@@ -46,6 +46,12 @@ export class Canli {
     // DİNÇ GÖZ: boşta kapağın ve kısmanın toplam kaybı `kapakKayip` mm'yi (58'de 0,75; dinlenme ~9,6) geçmez (kırpma ve bakışla iniş ayrı); üst üste binen küçük işler gözü yarıya indiriyordu.
     // Gülüş ayrı: gerçek gülüşte göz alttan daralır; sınır onu da kesince ağız gülüyor, göz donuk kalıyordu.
     const gulen = kis(((h.kas[GULEN] + h.kas[GULEN + 1]) / 2 - 0.15) / 0.4), azami = this.huy.Y.kapakKayip + (2.2 - 2 * this.huy.Y.cocuk) * gulen + this.huy.aletKapak; this.dinc += ((this.huy.bosta ? 1 : 0) - this.dinc) * H / (this.huy.kapatir ? 0.02 : 0.3); const dur = this.huy.Y.kapakDur /* kayıp dinlenme yerinden sayılır */, dPay = [0, 2].map((i) => { const L = KAPALI * Math.max(0, h.kapak[i] - dur) + 2 * Math.max(0, h.kapak[i + 1]) + 4.8 * b.kisma; return L > 1e-3 ? 1 + this.dinc * (azami * Math.tanh(L / azami) / L - 1) : 1; }); h.kapak = h.kapak.map((v, i) => { const r = i & 1 ? 0 : dur; return v > r ? r + (v - r) * dPay[i >> 1] : v; }) as typeof h.kapak; b.kisma *= Math.min(dPay[0], dPay[1]);
+    // Small lower-lid lift during the smile, released through the blink.
+    for (const eye of [0, 2]) {
+      const lift = gulen * kis(1 - h.kapak[eye] * 1.5, 0, 1);
+      h.kapak[eye + 1] += 0.16 * lift;
+      h.kapak[eye] += 0.032 * lift;
+    }
     const { gulEt } = this.huy.Y; if (gulEt > 1e-6) for (const y of [0, 1]) { // YAŞLI GÜLÜŞÜNDE ÜST YÜZ: torbanın oluğunu yalnız göz halkası kaldırır (kas alanı: tam kasta 3,9–5,4 mm; elmacık 0,4). Kısmadan sonra uygulanır: et kalkar, kapak fazladan kapanmaz; kaşı indiren ve çatan kaslar gevşer.
       const s = gulEt * yum(0.12, 0.4, h.kas[GULEN + y]), k = (ad: Parameters<typeof kasKanal>[0]): number => kasKanal(ad, y); kas[k('goz_dis')] = Math.min(1, kas[k('goz_dis')] * (1 + 0.55 * s)); for (const ad of ['inen', 'kas_catan'] as const) kas[k(ad)] *= 1 - 0.8 * s; kas[k('alin_ic')] += 0.08 * s; kas[k('alin_dis')] += 0.08 * s; }
     const agir = 8 * kis((h.kapak[0] + h.kapak[2]) / 2 - 0.1, 0, 0.5); /* ağırlaşan kapakla göz de iner; yoksa iris kapağın altında kalır, bayılmış gibi durur */ const sap = h.bas.sapma + es, egi = h.bas.egim + ee, dx = b.bas[0] - sap, dy = b.bas[1] - egi, [bx, by] = gozSinir(b.goz[0] + dx, b.goz[1] + dy, this.huy.Y.cocuk);
