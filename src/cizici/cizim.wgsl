@@ -73,6 +73,17 @@ fn kapakSay(b: vec3f, a: vec3f, pay: f32) -> f32 { let p = a > vec3f(2.5); if (!
   var lop = govdeLobu(lobu(d), yr.y); let k = min(0.18, 0.5 * (dot(dn, dn) + dot(dm, dm))); lop.a = sqrt(lop.a * lop.a + k); // ağ eğriliği → pürüz (Tokuyoshi & Kaplanyan 2019)
   let g = u32(S.goster.x); var c = vec3f(0.0); if (g < 3u) { let r = deriIsigi(uv, yr + V * 0.006 * kos, normalize(mix(N, V, 0.6 * kos)), normalize(mix(n0, V, 0.6 * kos)), normalize(mix(n2, V, 0.6 * kos)), V, d, lop, karma(u32(v.y.x), u32(v.y.y), 5u) + u32(S.kare)); c = (select(r.dagi, vec3f(0.0), g == 1u) + select(r.parlak, vec3f(0.0), g == 2u)) * mix(vec3f(1.0), vec3f(0.62, 0.42, 0.375), kos); }
   else if (g == 3u) { c = tenRengi(d) * kilKok(uv); } else if (g == 4u) { c = n0 * 0.5 + 0.5; } else if (g == 5u) { c = textureSampleLevel(uvA, orn, uv, uvKat.x, 0.0).rgb; } else if (g == 6u) { c = textureSampleLevel(sekmeH, orn, uv, 0.0).rgb; } else if (g == 7u) { c = textureSampleLevel(uvA, orn, uv, uvKat.y, 0.0).rgb; } else if (g == 8u) { let q = vec2i(floor(uv * 32.0)); c = vec3f(0.2 + 0.5 * f32((q.x + q.y) & 1)) * vec3f(uv, 1.0); } else if (g == 9u) { c = vec3f(lop.a, lop.pay); }
+  // Studio clay study: shade the actual surface normals without albedo, follicle or wrinkle maps.
+  if (g == 0u) {
+    let clayN = normalize(n);
+    let clayL = normalize(-0.63 * S.sag + 0.85 * S.ust - 0.72 * S.ileri);
+    let clayR = normalize(0.94 * S.sag + 0.45 * S.ust + 0.50 * S.ileri);
+    let clayKey = max(0.0, (dot(clayL,clayN) + 0.17) / 1.17);
+    let clayRim = pow(max(0.0,dot(clayN,clayR)),2.0);
+    let claySpec = pow(max(dot(clayN, normalize(clayL+V)),0.0),18.0);
+    let clayCavity = clamp(1.0 + min(0.0, dot(dn, S.sag) - dot(dm, S.ust)) * 2.4, 0.38, 1.0);
+    c = vec3f(0.99,0.98,0.96) * clayCavity * (0.052 + 0.032 * dot(clayN,S.ust) + 0.36 * clayKey + 0.15 * clayRim + 0.042 * claySpec);
+  }
   let uc = dot(b, vec3f(kose[q.x]._a, kose[q.y]._a, kose[q.z]._a)); if (uc < 0.12 && g < 1u) { c = mix(fonu(S.goz, -V), c, smoothstep(0.0, 0.12, uc)); } // geniş ekranda omzun kesik ucu görünmesin
   return Cik(vec4f(c, 1.0), har);
 }
