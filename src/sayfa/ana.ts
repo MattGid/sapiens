@@ -40,7 +40,7 @@ if (!navigator.gpu || eski) olmadi(isSecureContext || eski ? 'yok' : 'guvensiz')
       case 'dokunulur': durum.dokunulur = true; durum.sure.dokunulur = Math.round(performance.now()); imlec(); ipucu(); break; case 'dokunulmaz': break; case 'sure': durum.sure = { ...m.sure, ...durum.sure }; break; case 'tuttu': el = m.el; ses.tut(el); imlec(); if (el) ui.ipucuKapat(); else tepsiKur(); break; case 'ses': for (const s of m.ses) ses.olay(s.ad, s.guc); break;
       case 'yakinda': if (!elle && !kayit) ui.yakinda(); break; case 'gezdi': if (!elle) ui.gezdi(); break;
       case 'ustunde': yuz = m.yuz; imlec(); break; case 'yasHazir': durum.yas = true; if (yuzAcildi || elle) yasOldu(); break;
-      case 'nefes': ses.nefes(m.v); break; case 'yok': olmadi(m.neden); break;
+      case 'nefes': ses.nefes(m.v); break; case 'yok': console.error('Sapiens renderer:', m.not ?? m.neden); olmadi(m.neden); break;
       case 'cevap': { const b = bekleyen.get(m.no); bekleyen.delete(m.no); if (m.hata) b?.olmaz(new Error(m.hata)); else b?.tamam(m.v); }
     }
   };
