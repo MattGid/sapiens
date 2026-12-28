@@ -81,8 +81,8 @@ fn kapakSay(b: vec3f, a: vec3f, pay: f32) -> f32 { let p = a > vec3f(2.5); if (!
     let clayKey = max(0.0, (dot(clayL,clayN) + 0.17) / 1.17);
     let clayRim = pow(max(0.0,dot(clayN,clayR)),2.0);
     let claySpec = pow(max(dot(clayN, normalize(clayL+V)),0.0),18.0);
-    let clayCavity = clamp(1.0 + min(0.0, dot(dn, S.sag) - dot(dm, S.ust)) * 2.4, 0.38, 1.0);
-    c = vec3f(0.99,0.98,0.96) * clayCavity * (0.052 + 0.032 * dot(clayN,S.ust) + 0.36 * clayKey + 0.15 * clayRim + 0.042 * claySpec);
+    let clayCavity = clamp(1.0 + min(0.0, dot(dn, S.sag) - dot(dm, S.ust)) * 1.4, 0.61, 1.0);
+    c = vec3f(0.99,0.98,0.96) * clayCavity * (0.030 + 0.010 * dot(clayN,S.ust) + 0.105 * clayKey + 0.055 * clayRim + 0.008 * claySpec);
   }
   let uc = dot(b, vec3f(kose[q.x]._a, kose[q.y]._a, kose[q.z]._a)); if (uc < 0.12 && g < 1u) { c = mix(fonu(S.goz, -V), c, smoothstep(0.0, 0.12, uc)); } // geniş ekranda omzun kesik ucu görünmesin
   return Cik(vec4f(c, 1.0), har);
