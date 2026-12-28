@@ -19,14 +19,14 @@ fn glassPath(part: u32, t: f32) -> vec3f {
     let c = cos(a); let s = sin(a);
     let dx = sign(c) * pow(abs(c), 0.87);
     let dy = sign(s) * pow(abs(s), 0.82);
-    let x = 33.0 + 27.2 * dx;
-    return vec3f(side * x, 16.0 + 22.8 * dy + 1.4 * dx, 105.0 - 0.17 * x - 0.0018 * x * x);
+    let x = 35.5 + 28.3 * dx;
+    return vec3f(side * x, 15.5 + 21.8 * dy + 1.4 * dx, 113.0 - 0.24 * x - 0.0016 * x * x);
   }
   if (part == 2u) {
-    return vec3f(mix(-10.0, 10.0, t), 29.0 + 3.2 * sin(PI * t), 105.0 + 4.0 * sin(PI * t));
+    return vec3f(mix(-13.0, 13.0, t), 28.5 + 1.6 * sin(PI * t), 109.6 + 2.6 * sin(PI * t));
   }
   // The temples turn back over the ear rather than floating in front of the head.
-  return vec3f(side * (57.0 + 20.0 * sin(0.5 * PI * t)), 31.0 - 7.0 * t - 12.0 * smoothstep(0.82, 1.0, t), 87.0 - 105.0 * t);
+  return vec3f(side * (60.0 + 17.0 * sin(0.5 * PI * t)), 29.0 - 5.0 * t - 12.0 * smoothstep(0.82, 1.0, t), 93.0 - 111.0 * t);
 }
 @vertex fn vs(@builtin(vertex_index) i: u32) -> GlassV {
   let corners = array<vec2u,6>(vec2u(0,0),vec2u(1,0),vec2u(0,1),vec2u(0,1),vec2u(1,0),vec2u(1,1));
@@ -41,7 +41,7 @@ fn glassPath(part: u32, t: f32) -> vec3f {
   let u = normalize(cross(tangent, r));
   let n = r * cos(a) + u * sin(a);
   let top = smoothstep(14.0,37.0,c.y);
-  let width = select(select(2.6, 3.1, part == 2u), mix(2.0,4.15,top), part < 2u);
+  let width = select(select(2.6, 3.1, part == 2u), mix(1.45,3.15,top), part < 2u);
   let thickness = select(1.65, 2.4, part < 2u);
   let local = (c + r * cos(a) * width + u * sin(a) * thickness) * 0.001;
   let eyeCenter = 0.5 * (gozler[0].xyz + gozler[2].xyz);
