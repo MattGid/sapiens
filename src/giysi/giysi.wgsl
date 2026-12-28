@@ -65,7 +65,7 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f { let k = floor(s / 2.9); let r = hs(v
   // Buruşuk: giyilmiş kumaşın yumuşak dalgası (3–20 mm); kalıptan çıkan kıvrımın altındaki ayrıntı.
   let k1 = gur(t0 / 17.0 + 3.0, 61u); let k2 = gur(t0 / vec2f(7.0, 9.0), 62u); let k3 = gur(t0 / 3.4, 63u); let bur = select(gy[6].x, 0.35 * gy[6].x, yaka); e += bur * (0.075 * k1.yz + 0.05 * k2.yz + 0.03 * k3.yz);
   // Dikişler. d: yaka dikişinden uzaklık; omuz ve kol dikişi parçanın kendi çizgisinde.
-  var ort = 0.0; var ipk = 1.0; var rk = gy[2].rgb; let d = oy * (v.d.w - gy[5].y); let sz = oy * v.d.z; let on = v.u.x <= f32(NF); let ys = select(1.0, -1.0, on); var kb = 0.0; let kes = smoothstep(0.9, 0.25, fp); // ayak izi büyükse dikiş ortalamaya
+  var ort = 0.0; var ipk = 1.0; var rk = vec3f(0.035, 0.075, 0.11); let d = oy * (v.d.w - gy[5].y); let sz = oy * v.d.z; let on = v.u.x <= f32(NF); let ys = select(1.0, -1.0, on); var kb = 0.0; let kes = smoothstep(0.9, 0.25, fp); // ayak izi büyükse dikiş ortalamaya
   var sol = 0.0; var S2 = vec2f(0.0); var omz = 1.0; /* omuz dikişinden aşağı arkadan gelen ışık söner */
   if (!yaka) {
     S2 += vec2f(0.0, 1.0) * (-0.55 * dk * exp(-d * d / 0.5) + 0.10 * sin(6.2832 * sz / 2.9) * exp(-d / 6.0)); ac *= 1.0 - 0.6 * dk * exp(-d * d / 0.35); // çukur ve büzgü
@@ -92,7 +92,16 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f { let k = floor(s / 2.9); let r = hs(v
   if (fp < 1.2) { let hk = 14.0; let g0 = floor(t0 / hk); let r = hs(vec2i(g0), 81u); let r2 = hs(vec2i(g0), 82u); if (r2.x < gy[6].w * 1.96) { let q = t0 - (g0 + 0.2 + 0.6 * r) * hk; let rb = 0.28 + 0.3 * r2.y; let u = length(q) / rb; let m = smoothstep(1.0, 0.7, u) * smoothstep(1.2, 0.5, fp); e = mix(e, clamp(-q / rb / sqrt(max(1.0 - u * u, 0.12)), vec2f(-2.0), vec2f(2.0)) * 0.7 + 0.5 * e, m); ac = mix(ac, 0.9, m) * (1.0 - 0.35 * exp(-(u - 1.1) * (u - 1.1) * 12.0) * step(1.0, u)); sol += 0.25 * m; } }
   let su = saturate(v.u.w); let n0 = normalize(N - e.x * mix(1.0, 0.55, su) * X - e.y * mix(1.0, 0.55, su) * Y); let nv = max(dot(n0, V), 0.04);
   // Renk: iplik lekesi, sıra çizgisi, solma (tüylenen tepe açılır), ilmek arası koyu.
-  let asin = gur(t0 / 11.0, 91u).x + 0.6 * gur(t0 / 4.0, 92u).x; let bn = benek(t, O.y, fp); var A0 = rk * max(0.25, 1.0 + gy[2].w * bn + 0.05 * gur(vec2f(t.x / 60.0, t.y / max(1.1, 2.0 * fp)), 23u).x * smoothstep(3.0, 0.8, fp)) * (1.0 + 0.22 * yak * (h0.y - 0.5)) * max(0.4, 1.0 + 0.9 * lif); A0 *= 1.0 + (gy[5].z - 1.0) * saturate(sol * (0.75 + 1.1 * asin)); A0 = mix(A0, 1.3 * rk * ipk, ort); A0 *= mix(1.0, 0.45, su);
+  let asin = gur(t0 / 11.0, 91u).x + 0.6 * gur(t0 / 4.0, 92u).x; let bn = benek(t, O.y, fp); var A0 = rk * max(0.25, 1.0 + gy[2].w * bn + 0.05 * gur(vec2f(t.x / 60.0, t.y / max(1.1, 2.0 * fp)), 23u).x * smoothstep(3.0, 0.8, fp)) * (1.0 + 0.22 * yak * (h0.y - 0.5)) * max(0.4, 1.0 + 0.9 * lif); A0 *= 1.0 + (gy[5].z - 1.0) * saturate(sol * (0.75 + 1.1 * asin)); A0 = mix(A0, 1.3 * rk * ipk, ort); // Tiny scattered botanical print, attached to fabric coordinates.
+  let flowerUV = t0 / 9.5; let cell = floor(flowerUV); let seed = hs(vec2i(cell), 121u);
+  let petal = fract(flowerUV) - (vec2f(0.24) + 0.52 * seed);
+  let flowerR = length(petal); let flowerAngle = atan2(petal.y, petal.x + 0.00001);
+  let edge = 0.15 + 0.055 * cos(5.0 * flowerAngle + 6.2832 * seed.x);
+  let flower = (1.0 - smoothstep(edge - 0.025, edge + 0.025, flowerR)) * (1.0 - smoothstep(2.0, 6.0, fp));
+  let ink = mix(vec3f(0.50, 0.58, 0.61), vec3f(0.13, 0.32, 0.39), step(0.48, seed.y));
+  A0 = mix(A0, ink * max(0.45, ac), flower * 0.90);
+  A0 = mix(A0, vec3f(0.66, 0.30, 0.08), (1.0 - smoothstep(0.034, 0.065, flowerR)) * flower);
+  A0 *= mix(1.0, 0.45, su);
   let olu = mix(1.0, ac, 0.9); let ap = 2.0 * ac * ac;
   // Işık
   let kg = min(0.2, 0.5 * (dot(nx, nx) + dot(ny, ny))); let al = sqrt(0.42 * 0.42 + 0.25 * pur + kg); let kr = mix(vec3f(0.055), 0.9 * sqrt(A0) * 0.25, 0.45) * mix(1.0, 0.25, su); var dag = vec3f(0.0); var par = vec3f(0.0); let tum = S.portre > 0.5;
