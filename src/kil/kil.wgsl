@@ -226,7 +226,7 @@ fn kirpikKapali(kp: f32, i: u32, T: vec3f, K0: vec3f, y58: f32 /* 58'in payı: a
     let sweep = normalize((0.27 + 0.42 * (1.0 - quiff)) * R[0].xyz + (0.5 + 1.35 * quiff) * R[1].xyz - (0.36 + 0.22 * fore) * R[2].xyz + 0.5 * N);
     T0 = normalize(mix(T0, sweep, w * 0.87));
     let bend = normalize(0.68 * R[0].xyz - 0.2 * R[1].xyz - 0.7 * R[2].xyz);
-    KK = mix(KK, (bend - dot(bend, T0) * T0) * 32.0, w * 0.85);
+    KK = mix(KK, (bend - dot(bend, T0) * T0) * 39.0, w * 0.85);
   } let k = max(length(KK), 1e-3); let U = KK / k;
   let V0 = normalize(K.goz - kok); let zk = dot(kok - K.goz, K.ileri); let dpx = 2.0 * r0 * K.odak / zk; let n0 = K.nokta; let kirpik = tur == 3u || tur == 4u; let ek0 = ekran(kok); let pay0 = L * K.odak / zk + 24.0; let disari = ek0.x < -pay0 || ek0.y < -pay0 || ek0.x > K.w + pay0 || ek0.y > K.h + pay0;
   if ((dot(N, V0) < -0.25 && !kirpik) || zk < 0.02 || disari || r0 <= 0.0 /* o yaşta yok (yas.ts) */ || yPay <= 0.0) { nokta[2u * n0 + 2u * i] = nokYaz(vec4f(0, 0, 1, 0)); nokta[2u * n0 + 2u * i + 1u] = nokYaz(vec4f(0, 0, 1, 0)); telKare[i] = vec4u(bitcast<vec3u>(N), 0u); return; }
