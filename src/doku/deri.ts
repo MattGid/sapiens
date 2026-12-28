@@ -157,8 +157,8 @@ export function deriVeri(kisi: Kisi, yuz: Yuz, nokta: Isaret = NOKTA, secim: Pic
       const front = Math.min(1, (y3[2]-38)/39) * (1-dk);
       const cheek = patch(40,-18,24,19), eye = patch(33,6,21,10);
       const beard = patch(37,-60,25,25) + patch(0,-86,30,15);
-      mel *= Math.exp(front * (-0.1 - 0.23*eye - 0.14*beard - 0.09*cheek));
-      kan *= Math.exp(front * (0.2*cheek - 0.13*eye - 0.15*beard + 0.09*patch(0,-22,13,13)));
+      mel *= Math.exp(front * (-0.045 - 0.14*eye - 0.08*beard - 0.04*cheek));
+      kan *= Math.exp(front * (0.08*cheek - 0.11*eye - 0.045 - 0.15*beard + 0.09*patch(0,-22,13,13)));
       yag *= 1 - front * 0.24;
     }
     dort(Bv, q + k, mel * kisi.melanin, kan * kisi.kan * (kisi.erkek ? 1 : 0.9), yag * (kisi.erkek ? 1 : 0.8), bp);

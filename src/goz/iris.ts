@@ -81,7 +81,7 @@ export function irisKur(tohum: number, ek: { lekeli?: boolean; iris?: Iris } = {
   };
   const b0 = bula(Y, 1, 1); for (let o = 0; o < Y.length; o++) Y[o] = 0.35 * Y[o] + 0.65 * b0[o]; // tek tekselli tırtık normali bozmasın
   const b1 = bula(Y, 5, 7), b2 = bula(Y, 18, 24), R8 = new Uint8Array(W * H * 4);
-  for (let o = 0; o < W * H; o++) { const ao = kis(1 - 9 * Math.max(0, b1[o] - Y[o]) - 5 * Math.max(0, b2[o] - Y[o]), 0.18, 1); for (let q = 0; q < 3; q++) R8[o * 4 + q] = Math.round(255 * sRGB(kis(C[o * 3 + q] * (q === 0 ? 1.02 : q === 1 ? 1.32 : 1.21)))); R8[o * 4 + 3] = Math.round(255 * ao); }
+  for (let o = 0; o < W * H; o++) { const ao = kis(1 - 9 * Math.max(0, b1[o] - Y[o]) - 5 * Math.max(0, b2[o] - Y[o]), 0.18, 1); for (let q = 0; q < 3; q++) R8[o * 4 + q] = Math.round(255 * sRGB(kis(C[o * 3 + q] * (q === 0 ? 0.83 : q === 1 ? 1.02 : 0.88)))); R8[o * 4 + 3] = Math.round(255 * ao); }
   const yb: IrisHarita['yukseklik'] = []; let v = Y, a: number = W, b: number = H;
   for (;;) { yb.push({ v: Float16Array.from(v), w: a, h: b }); if (a === 1 && b === 1) break; const A = Math.max(1, a >> 1), B = Math.max(1, b >> 1), n = new Float32Array(A * B), sx = a > 1 ? 1 : 0, sy = b > 1 ? a : 0; for (let j = 0; j < B; j++) for (let i = 0; i < A; i++) { const o = j * (b > 1 ? 2 : 1) * a + i * (a > 1 ? 2 : 1); n[j * A + i] = (v[o] + v[o + sx] + v[o + sy] + v[o + sx + sy]) / 4; } v = n; a = A; b = B; }
   return { renk: boylar(R8, W, H, 4), yukseklik: yb };
