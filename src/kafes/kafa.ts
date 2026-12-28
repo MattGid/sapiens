@@ -74,8 +74,9 @@ export function yasAlan(): Float32Array<ArrayBuffer> { const b = (temel ??= teme
     o[j] += mm * s * (0.45 * noseWidth * ala * ease(3,13,ax) + 0.4 * smileWidth * mouth);
     o[j+1] -= mm * (0.65 * chinLength * jaw * ease(62,22,ax) + 0.95 * cornerY * mouth - hairHeight * forehead);
     const lower = ease(-87,-68,y) * ease(-22,-48,y) * ease(35,55,ax) * ease(6,45,z);
-    const row = Math.min(35,Math.max(28,Math.round((551+(17-y)*206/63.8-450)/10)));
-    const widthError = photo32.width[row]! - (2.01 - 0.014 * (row-28));
+    const row = Math.min(35,Math.max(28,(551+(17-y)*206/63.8-450)/10));
+    const lo = Math.min(34, Math.floor(row)), f = row-lo;
+    const widthError = (1-f)*photo32.width[lo]! + f*photo32.width[lo+1]! - (2.01 - 0.014 * (row-28));
     o[j] += mm * s * lower * Math.max(-3,Math.min(3,25 * widthError));
     // Roll the vermilion forward without splitting the lip seam.
     o[j+2] += mm * 1.45 * ease(-74,-60,y) * ease(-37,-48,y) * ease(34,18,ax) * ease(90,102,z);
