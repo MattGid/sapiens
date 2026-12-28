@@ -201,7 +201,7 @@ fn kirpikKapali(kp: f32, i: u32, T: vec3f, K0: vec3f, y58: f32 /* 58'in payı: a
   let portraitAdult = smoothstep(15.0, 26.0, portraitAge);
   let crown = smoothstep(83.0, 115.0, kirY.y) * (1.0 - smoothstep(45.0, 68.0, abs(kirY.x)));
   let fore = crown * smoothstep(-20.0, 58.0, kirY.z);
-  let quiff = fore * (0.45 + 0.55 * exp(-pow((kirY.x + 18.0) / 30.0, 2.0)));
+  let quiff = fore * (0.45 + 0.55 * exp(-((kirY.x + 18.0) * (kirY.x + 18.0)) / 900.0));
   let beardChin = smoothstep(-124.0, -104.0, kirY.y) * smoothstep(-62.0, -76.0, kirY.y) * smoothstep(52.0, 25.0, abs(kirY.x)) * smoothstep(34.0, 66.0, kirY.z);
   let moustache = smoothstep(-63.0, -49.0, kirY.y) * smoothstep(-31.0, -41.0, kirY.y) * smoothstep(36.0, 21.0, abs(kirY.x)) * smoothstep(75.0, 88.0, kirY.z);
   let jawBeard = smoothstep(-123.0, -96.0, kirY.y) * smoothstep(-48.0, -78.0, kirY.y) * smoothstep(71.0, 45.0, abs(kirY.x)) * smoothstep(6.0, 50.0, kirY.z);
