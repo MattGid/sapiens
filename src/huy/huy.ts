@@ -109,8 +109,8 @@ export class Huy {
     kas(m.durus, 1 - 0.7 * this.keyif); this.oynak(tv.kas, karsi * m.mimik * (this.durum === 'merak' ? m.merak : 1), 0); this.oynak(tv.kas, 0.88 * karsi * m.mimik * (this.durum === 'merak' ? m.merak : 1), 1); for (const y of [0, 1]) { T[C.ust + y] += tv.ust * karsi + 0.03 * this.can * (1 - this.uyari); T[kasKanal('inen', y as 0 | 1)] += 0.08 * this.can * (1 - this.uyari); /* bezginlik kaşta, kapakta değil */ T[C.alt + y] += tv.alt * karsi; } T[C.egi] += tv.egi - 1.5 * this.can - Y.basDus; T[C.z] += tv.z + Y.basOn;
     // A friendly resting smile, released for deliberate interactions.
     const portraitSmile = this.bosta ? 1 : 0;
-    kas({ elmacik_buyuk: 1.0, dudak_kaldiran: 1.0, altdudak_indiren: 0.27, goz_dis: 0.40, gulme: 0.72, kanat_kaldiran: 0.23 }, portraitSmile);
-    T[C.cene] += 3.1 * portraitSmile; T[C.dil] -= 0.40 * portraitSmile;
+    kas({ elmacik_buyuk: 1.0, dudak_kaldiran: 1.0, altdudak_indiren: 0.22, goz_dis: 0.58, gulme: 0.43, kanat_kaldiran: 0.17 }, portraitSmile);
+    T[C.cene] += 2.15 * portraitSmile; T[C.dil] -= 0.40 * portraitSmile;
     for (const y of [0, 1] as const) {
       T[kasKanal('kas_catan', y)] *= 1 - 0.60 * portraitSmile;
       T[kasKanal('inen', y)] *= 1 - 0.42 * portraitSmile;
