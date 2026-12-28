@@ -2,7 +2,7 @@
 All coordinates in source pixels. Keep the source portraits outside the public build.
 Output is a small set of proportions and material ratios, never portrait pixels.
 """
-import numpy as np, cv2 as cv, sys,json
+import numpy as np, cv2 as cv, sys,json,re
 from pathlib import Path
 root=Path(sys.argv[1])
 def read(pattern):
@@ -34,4 +34,24 @@ def color(img,x,y,r):
     return np.median(img[y-r:y+r,x-r:x+r],axis=(0,1))
 ratios=[color(im,x,y,r)/color(im,i,j,r) for im,x,y,i,j,r in [(front,617,834,615,873,11),(bare,532,437,542,459,5),(side,828,713,832,762,12),(round_frame,94,124,95,131,2)]]
 data=dict(deltaMM=(target-base)*63.8,width=width,crown=(551-np.array(crown))/206,patch=np.median(ratios,axis=0),hair=color(front,655,236,20)/color(front,629,403,20))
-print('export const photo32 = '+json.dumps({k:np.round(v,4).tolist() for k,v in data.items()})+' as const;')
+output=('export const photo32 = '+json.dumps({k:np.round(v,4).tolist() for k,v in data.items()})+' as const;')
+
+# Run python tools/fit32.py /private/photos --apply from the repository root.
+# Manual pixel anchors above correspond to the original four views only.
+assert len(crown)==46 and len(width)==36
+assert np.max(abs(data['deltaMM'])) < 10 and all(1.5<x<3 for x in width)
+assert all(np.isfinite(v).all() for v in data.values())
+if '--apply' in sys.argv:
+    hair=Path('src/kil/kil.wgsl')
+    skin=Path('src/cizici/cizim.wgsl')
+    samples=np.round(data['crown'],4)
+    curve=np.convolve(np.pad(samples,1,mode='edge'),np.ones(3)/3,mode='valid')
+    values=','.join(f'{x:.3f}' for x in curve)
+    h,n=re.subn(r'let silhouette32 = array<f32,46>\([^;]+\);',f'let silhouette32 = array<f32,46>({values});',hair.read_text())
+    k,m=re.subn(r'[\d.]+ \* 2.35 \* patchP',f"{1-round(data['patch'][1],4):.3f} * 2.35 * patchP",skin.read_text())
+    assert n==m==1
+    hair.write_text(h)
+    skin.write_text(k)
+    Path('src/sapiens/photo32.ts').write_text(output+'\n')
+else:
+    print(output)
