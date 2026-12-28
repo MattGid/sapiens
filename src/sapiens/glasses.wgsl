@@ -26,7 +26,7 @@ fn glassPath(part: u32, t: f32) -> vec3f {
     return vec3f(mix(-13.0, 13.0, t), 28.5 + 1.6 * sin(PI * t), 109.6 + 2.6 * sin(PI * t));
   }
   // The temples turn back over the ear rather than floating in front of the head.
-  return vec3f(side * (60.0 + 17.0 * sin(0.5 * PI * t)), 29.0 - 5.0 * t - 12.0 * smoothstep(0.82, 1.0, t), 93.0 - 111.0 * t);
+  return vec3f(side * (60.0 + 17.0 * sin(0.5 * PI * t) - 7.0 * smoothstep(0.71, 0.95, t)), 29.0 - 1.5 * t - 9.0 * smoothstep(0.88, 1.0, t), 93.0 - 111.0 * t);
 }
 @vertex fn vs(@builtin(vertex_index) i: u32) -> GlassV {
   let corners = array<vec2u,6>(vec2u(0,0),vec2u(1,0),vec2u(0,1),vec2u(0,1),vec2u(1,0),vec2u(1,1));
