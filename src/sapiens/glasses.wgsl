@@ -19,8 +19,8 @@ fn glassPath(part: u32, t: f32) -> vec3f {
     let c = cos(a); let s = sin(a);
     let dx = sign(c) * pow(abs(c), 0.87);
     let dy = sign(s) * pow(abs(s), 0.82);
-    let x = 33.0 + 26.5 * dx;
-    return vec3f(side * x, 17.0 + 22.0 * dy + 1.4 * dx, 105.0 - 0.17 * x - 0.0018 * x * x);
+    let x = 33.0 + 27.2 * dx;
+    return vec3f(side * x, 16.0 + 22.8 * dy + 1.4 * dx, 105.0 - 0.17 * x - 0.0018 * x * x);
   }
   if (part == 2u) {
     return vec3f(mix(-10.0, 10.0, t), 29.0 + 3.2 * sin(PI * t), 105.0 + 4.0 * sin(PI * t));
@@ -42,7 +42,7 @@ fn glassPath(part: u32, t: f32) -> vec3f {
   let n = r * cos(a) + u * sin(a);
   let top = smoothstep(14.0,37.0,c.y);
   let width = select(select(2.6, 3.1, part == 2u), mix(2.0,4.15,top), part < 2u);
-  let thickness = select(1.5, 2.25, part < 2u);
+  let thickness = select(1.65, 2.4, part < 2u);
   let local = (c + r * cos(a) * width + u * sin(a) * thickness) * 0.001;
   let eyeCenter = 0.5 * (gozler[0].xyz + gozler[2].xyz);
   let rot = mat3x3f(durus[0].xyz,durus[1].xyz,durus[2].xyz);
@@ -64,7 +64,7 @@ fn glassPath(part: u32, t: f32) -> vec3f {
     let halfv = normalize(light+view);
     let diffuse = max(dot(n,light),0.0);
     let spec = pow(max(dot(n,halfv),0.0), 42.0);
-    col += (base * diffuse * 0.3 + vec3f(0.07) * spec) * min(l.L,vec3f(6.0));
+    col += (base * diffuse * 0.3 + vec3f(0.034) * spec) * min(l.L,vec3f(6.0));
   }
   let motion = (v.now.xy/max(v.now.w,0.0001)-v.prev.xy/max(v.prev.w,0.0001))*vec2f(0.5,-0.5)+(S.titre-S.titreOnce)/S.ekran;
   return GlassOut(vec4f(col,1.0),motion);
