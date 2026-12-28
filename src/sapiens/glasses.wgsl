@@ -18,7 +18,7 @@ fn glassPath(part: u32, t: f32) -> vec3f {
     let a = t * 2.0 * PI;
     let c = cos(a); let s = sin(a);
     let dx = sign(c) * pow(abs(c), 0.87);
-    let dy = sign(s) * pow(abs(s), 0.94);
+    let dy = sign(s) * pow(abs(s), 0.82);
     let x = 33.0 + 26.5 * dx;
     return vec3f(side * x, 17.0 + 22.0 * dy + 1.4 * dx, 105.0 - 0.17 * x - 0.0018 * x * x);
   }
@@ -41,7 +41,7 @@ fn glassPath(part: u32, t: f32) -> vec3f {
   let u = normalize(cross(tangent, r));
   let n = r * cos(a) + u * sin(a);
   let top = smoothstep(14.0,37.0,c.y);
-  let width = select(1.9, mix(1.8,3.65,top), part < 2u);
+  let width = select(select(2.6, 3.1, part == 2u), mix(2.0,4.15,top), part < 2u);
   let thickness = select(1.5, 2.25, part < 2u);
   let local = (c + r * cos(a) * width + u * sin(a) * thickness) * 0.001;
   let eyeCenter = 0.5 * (gozler[0].xyz + gozler[2].xyz);
