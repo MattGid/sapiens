@@ -42,3 +42,7 @@ Run `OPENBLAS_NUM_THREADS=1 python pose_sensitivity.py --trials 32`. This finite
 ## Independent nasal projection audit
 
 After regenerating the mesh, run `python nose_audit.py`. The camera is fitted only to the actual model's eye corners and approximate ear landmarks, not the nose or the smile. It reports projection residuals for the nasal tip, alae and subnasale, evaluates a bounded local six-control candidate on held-out photo views, and checks triangle orientation. It never writes a runtime shape or uploads reference photos. The ear correspondences and expression differences limit precision; a candidate is advisory until checked in motion.
+
+## Local mesh compression
+
+Run `python mesh_stress.py` after engine and verify. Zero flipped triangles does not imply good deformation. This audit reports severe area compression and normal changes, with anatomical part labels and original-relative area. It distinguishes tiny triangles from meaningful mesh distortion. Use it to target any correction to the actual affected surface.

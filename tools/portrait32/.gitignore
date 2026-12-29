@@ -13,3 +13,5 @@ pose_sensitivity.json
 ensemble/
 
 landmarks32.json
+
+region_names32.json

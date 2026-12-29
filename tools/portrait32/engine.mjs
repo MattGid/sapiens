@@ -39,3 +39,6 @@ fs.writeFileSync('v2.bin',Buffer.from(p.buffer))
 // Export named anatomical vertices in the same ordering as runtime32.bin.
 const landmarks=Object.fromEntries(Object.entries(b.sabit.nokta).map(([name,i])=>[name,b.asil[i]]));
 fs.writeFileSync('landmarks32.json',JSON.stringify(landmarks));
+
+fs.writeFileSync('regions32.bin',Buffer.from(b.parca.buffer,b.parca.byteOffset,b.parca.byteLength));
+fs.writeFileSync('region_names32.json',JSON.stringify(b.adlar));

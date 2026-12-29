@@ -38,7 +38,8 @@ jobs:
           node --experimental-transform-types verify.mjs
           python assess.py
           python nose_audit.py
+          python mesh_stress.py
       - name: Remove generated local model and calibration data
         if: always()
         working-directory: tools/portrait32
-        run: rm -f ./*.bin ./*.npy ./*.npz eyes32.json landmarks32.json /tmp/sapiens32-calibration.log
+        run: rm -f ./*.bin ./*.npy ./*.npz eyes32.json landmarks32.json region_names32.json /tmp/sapiens32-calibration.log
