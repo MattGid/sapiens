@@ -11,7 +11,8 @@ REFS = [
     # pupil L/R, commissure L/R, central upper/lower inner lip, incisor pair L/R
     dict(view='A', pose='broad', pupils=((518,550),(725,555)), corners=((508,741),(732,746)), aperture=((624,744),(624,787)), incisors=((594,762),(654,764))),
     dict(view='B', pose='broad', pupils=((689,716),(966,720)), corners=((692,974),(965,977)), aperture=((829,975),(829,1031)), incisors=((779,997),(860,1001))),
-    dict(view='C', pose='mild', pupils=((473,296),(585,294)), corners=((482,396),(578,398)), aperture=((536,396),(536,410)), incisors=((521,402),(550,402))),
+    # Re-marked at native resolution (972 x 1267), not from the thumbnail.
+    dict(view='C', pose='mild', pupils=((477,297),(579,296)), corners=((481,396),(579,399)), aperture=((536,395),(536,409)), incisors=((518,402),(551,403))),
 ]
 
 def measurements(row, ipd=63.8):
