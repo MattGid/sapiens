@@ -1,0 +1,6 @@
+__pycache__/
+*.bin
+*.npy
+*.npz
+coeff.txt
+results
