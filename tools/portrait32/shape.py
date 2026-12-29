@@ -16,7 +16,7 @@ def basis(points):
   axis=int(row[6]);M[:,axis,i]=np.exp(-np.sum(((b-row[:3])/row[3:6])**2,axis=1))*mask
   if axis==0:M[:,axis,i]*=np.sign(points[:,0])*fade(a/10)
  return M
-if __name__=='__main__':
+def fit_surface(cams, target, verbose=False):
  M=basis(face);L=basis(base)
  def move(p,M,x):return p+(M@x)
  # Select outer vertices from each calibrated view. Recompute correspondences between steps.
@@ -45,12 +45,17 @@ if __name__=='__main__':
  for i in range(4):
   t,J=corr(x)
   def loss(u):
-   return np.r_[(t+J@(u-x))/2.1,u*1.65/controls[:,7],((move(base,L,u)-sol['p'])/np.array([1.5,1.7,2.0]))[1:11].ravel(),(u-x)*.32]
+   return np.r_[(t+J@(u-x))/2.1,u*1.65/controls[:,7],((move(base,L,u)-target)/np.array([1.5,1.7,2.0]))[1:11].ravel(),(u-x)*.32]
   step=least_squares(loss,x,loss='soft_l1',bounds=(-0.96*controls[:,7],0.96*controls[:,7]))
   x+=.65*(step.x-x)
-  print(i,np.abs(evaluate(x)[:-16]).mean(),np.abs(evaluate(x)[-16:]).mean())
+  if verbose:print(i,np.abs(evaluate(x)[:-16]).mean(),np.abs(evaluate(x)[-16:]).mean())
+ return x
+
+if __name__=='__main__':
+ x=fit_surface(cams,sol['p'],True)
+ def evaluate(x):return borders(face+basis(face)@x,cams)
  print('before',abs(evaluate(x*0)[:-16]).mean(),abs(evaluate(x*0)[-16:]).mean());print(x.round(2))
  np.save('coeff.npy',x)
- p=move(P,basis(P),x)
+
  import json
  print(json.dumps(np.c_[controls[:,:7],x.round(4)].tolist()))

@@ -14,3 +14,9 @@ The first command extracts the neutral head at the engine age corresponding to d
 Outline observations are horizontal intersections in image coordinates, with zero denoting occlusion. The first three sets drive the surface solve. The fourth set of contour rows checks generalisation, though that photo also contributes landmarks to camera fitting. The reported metric measures horizontal border error divided by fitted camera scale. It is sensitive to expression, beard, view angle and assumed eye separation. It cannot measure identity or true anatomical accuracy.
 
 The 25 local displacement functions leave eye contact surfaces protected. Retain mesh connectivity and inspect frontal and oblique renders during a blink, a smile and a cheek drag before accepting updates. The earlier aggressive jaw settings reduced geometric error but pinched the animated chin.
+
+## Sensitivity analysis
+
+After the steps above, set FIT_UNTIL to an absolute ISO 8601 timestamp with timezone and run `python ensemble.py`. Each trial resamples the hand-marked points, lens priors and borders in the first three silhouette sets, then refits all four camera poses and the surface. All trials use the same nominal initialization. FIT_OUTPUT defaults to ensemble. Use a fresh output directory after changing the data or model. Resume only with identical inputs. Keep trial data local.
+
+summary.txt reports the 5th, 50th and 95th percentiles in controls order. These are simulated sensitivities to assumed annotation noise. A narrow spread near a parameter bound can mean saturation. Check the held-out borders and the moving portrait before accepting any geometry change.
