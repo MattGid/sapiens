@@ -6,7 +6,7 @@ import solve32 as camera
 import shape as surface
 import numpy as np
 from scipy.optimize import least_squares
-import json
+import json, hashlib
 out=Path(os.environ.get('FIT_OUTPUT','ensemble'))
 out.mkdir(exist_ok=True)
 cutoff=datetime.fromisoformat(os.environ['FIT_UNTIL']).timestamp()
@@ -15,11 +15,29 @@ prior=camera.cams.copy()
 initial=np.r_[surface.cams.ravel(),surface.sol['p'].ravel()]
 orig=copy.deepcopy(surface.bounds)
 limit=int(os.environ.get('FIT_MAX_TRIALS','0'))
+# Never combine checkpoints from different model/annotation versions.
+seed_offset=int(os.environ.get('FIT_SEED_OFFSET','0'))
+if seed_offset<0:raise ValueError('FIT_SEED_OFFSET must be nonnegative')
+digest=hashlib.sha256()
+for name in ('ensemble.py','shape.py','outline.py','solve32.py','v2.bin','solution.npz'):
+ with open(name,'rb') as f:
+  for block in iter(lambda:f.read(1<<20),b''):digest.update(block)
+metadata={'input_sha256':digest.hexdigest(),'seed_offset':seed_offset}
+meta=out/'input.json'
+if meta.exists():
+ if json.loads(meta.read_text())!=metadata:raise ValueError('Checkpoint inputs changed; choose a fresh FIT_OUTPUT')
+elif (out/'samples.jsonl').exists():
+ raise ValueError('Legacy checkpoint without input signature; choose a fresh FIT_OUTPUT')
+else:
+ meta.write_text(json.dumps(metadata)+'\n')
 samples=[]
 if (out/'samples.jsonl').exists():
  samples=[json.loads(s) for s in (out/'samples.jsonl').read_text().splitlines() if s]
+if any(row.get('seed')!=seed_offset+i for i,row in enumerate(samples)):
+ raise ValueError('Checkpoint seed sequence is inconsistent')
+print('ensemble seed offset',seed_offset,'prior trials',len(samples),flush=True)
 while time.time()<cutoff-12 and (not limit or len(samples)<limit):
- seed=len(samples)
+ seed=seed_offset+len(samples)
  rng=np.random.default_rng(seed)
  camera.cams[:,6]=prior[:,6]*np.exp(rng.normal(0,.115,4))
  for i,(_,_,_,views) in enumerate(obs):

@@ -47,7 +47,7 @@ jobs:
       - name: Finite fitting sensitivity (no source photos)
         working-directory: tools/portrait32
         run: |
-          FIT_UNTIL=$(date -u -d '+3 minutes' +%Y-%m-%dT%H:%M:%S+00:00) FIT_MAX_TRIALS=64 FIT_OUTPUT=/tmp/portrait32-ensemble python ensemble.py
+          FIT_UNTIL=$(date -u -d '+3 minutes' +%Y-%m-%dT%H:%M:%S+00:00) FIT_MAX_TRIALS=64 FIT_SEED_OFFSET=$((GITHUB_RUN_ID * 128)) FIT_OUTPUT=/tmp/portrait32-ensemble python ensemble.py
           python -c "import numpy as n; s=n.loadtxt('/tmp/portrait32-ensemble/summary.txt'); print('median control and uncertainty span',n.c_[s[:,1],s[:,2]-s[:,0]].round(3).tolist())"
       - name: Remove generated local model and calibration data
         if: always()

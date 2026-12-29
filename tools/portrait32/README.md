@@ -78,3 +78,8 @@ Audit result (29 Dec 2026, commit 5e90a8e, CI 52443319744): 48 poses and 16,512 
 ## Live controller eyelid coupling audit
 
 The previous CI run 52443630219 passed the paired CPU eyelid regression. Its frontal synthetic squint=0.5 apertures were 8.11 (L) and 8.61 (R), close to the approximate mild-smile photo apertures, whereas the unsquinted apertures were 10.27 and 10.84. This points to expression matching before any further resting lid or orbital geometry correction. The new audit samples actual deterministic Canli motion frames, stratified by smile intensity, gaze and closure; converts each sample through halBakis, as the live renderer does; then exercises the same paired CPU geometry. Report live results separately from the established 48-pose guard, without interpreting muscle activation or aperture as a matched reference expression. The near-frontal aperture medians are diagnostic, not a target for neutral shape. No source photos are copied to the repository. GPU soft-tissue coupling still requires live validation.
+
+
+## Reproducible independent bootstrap batches
+
+Earlier finite CI runs all began at seed zero, so the same 64 perturbations should not be counted as additional independent evidence. CI now sets FIT_SEED_OFFSET from the run ID; each new run draws a non-overlapping deterministic seed range, and a rerun repeats its own batch. The ensemble checkpoint records an input digest and seed offset; mismatched or legacy checkpoints must be placed in a fresh output directory rather than silently pooling incompatible results. These are still simulated sensitivity trials, not newly observed photographs. The local command defaults to offset zero and must use the same offset when resuming.
