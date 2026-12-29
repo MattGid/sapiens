@@ -32,13 +32,31 @@ for(const pose of scenarios){
  const measured=sets.map(({K,k})=>{
    const q=K.konum.slice();kaymaUygula(q,kapakKayma(K,h,k));
    assert(q.every(Number.isFinite),'Nonfinite deformed geometry');
-   let gaps=[],closures=[];
+   let gaps=[],closures=[],apertures={};
    for(const side of ['L','R']){
      const C=K.goz[side].merkez, axis=h[side].don[2], retract=geriMm(h[side]);
      const point=i=>[q[3*i]*1000-C[0]*1000,q[3*i+1]*1000-C[1]*1000,q[3*i+2]*1000-C[2]*1000+retract];
      // Central wet edge only; the tear duct and extreme canthi are not
      // expected to lie on the spherical contact surface.
      const rings=['ust_arka','alt_arka'].map(name=>Array.from(K.egri['kapak_'+name+'_'+side]).slice(15,58).map(point));
+     // Straight-on orthographic central aperture: interpolate each visible
+     // anterior margin at the eye centre, rather than assuming column 36.
+     // Advisory only: reference image has a mild smile and camera perspective.
+     const marginY=name=>{
+       const a=Array.from(K.egri['kapak_'+name+'_'+side],point);
+       const hit=[];
+       for(let i=1;i<a.length;i++){
+         const l=a[i-1],r=a[i];
+         if(l[0]===r[0]||l[0]*r[0]>0)continue;
+         const t=-l[0]/(r[0]-l[0]);hit.push([l[1]+t*(r[1]-l[1]),l[2]+t*(r[2]-l[2])]);
+       }
+       hit.sort((a,b)=>b[1]-a[1]);
+       return hit[0]?.[0]??null;
+     };
+     if(pose.x===0&&pose.y===0&&pose.open===1){
+       const u=marginY('ust_on'),l=marginY('alt_on');
+       apertures[side]=u===null||l===null?null:u-l;
+     }
      for(const ring of rings) for(const v of ring){
        const l=Math.hypot(...v); const cos=v.reduce((a,c,i)=>a+c*axis[i],0)/l;
        gaps.push(l-yuzeyR(cos));
@@ -48,9 +66,16 @@ for(const pose of scenarios){
      }
    }
    return {gapP05:quantile(gaps,.05),minGap:Math.min(...gaps),penetrations:gaps.filter(v=>v<-.25).length,
-     closureP95:closures.length?quantile(closures,.95):null};
+     closureP95:closures.length?quantile(closures,.95):null,apertures};
  });
  report.push({pose,original:measured[0],fitted:measured[1]});
 }
+// Regression threshold is explicitly relative to the original engine.
+const maxAdded=Math.max(...report.map(r=>r.fitted.penetrations-r.original.penetrations));
+const maxClosureRegression=Math.max(...report.filter(r=>r.pose.open===0).map(r=>r.fitted.closureP95-r.original.closureP95));
+assert(maxAdded<=0,'Additional central wet-edge penetrations below -0.25 rig mm');
+assert(maxClosureRegression<.1,'Full-closure separation worsened by more than 0.1 rig mm');
+// Screen-right corresponds to anatomical left for a frontal portrait.
+console.log('Central lid aperture advisory (screen left/right target approx 7.82 / 8.13 rig mm; uncertainty at least 1.25 mm)',JSON.stringify(report.filter(r=>r.pose.x===0&&r.pose.y===0&&r.pose.open===1).map(r=>({squint:r.pose.squint,original:r.original.apertures,fitted:r.fitted.apertures}))));
 const worst=report.reduce((a,b)=>b.fitted.gapP05-b.original.gapP05<a.fitted.gapP05-a.original.gapP05?b:a);
 console.log(JSON.stringify({poses:report.length,wetEdgeSamples:report.length*172*2,worstRelativeGap:worst,closures:report.filter(r=>r.pose.open===0),maxAddedPenetrations:Math.max(...report.map(r=>r.fitted.penetrations-r.original.penetrations))}));
