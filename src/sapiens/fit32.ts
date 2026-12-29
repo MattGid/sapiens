@@ -26,7 +26,9 @@ export function portraitFit(){
  // rows, excluding the ears, then constrain the front and profile separately.
  return (x:number,y:number,z:number)=>{
   const u=Math.abs(x),s=Math.sign(x),front=fade(30,76,z);
-  const bell=(a:number,b:number,w:number,h:number)=>Math.exp(-(((u-a)/w)**2+((y-b)/h)**2));
+  // C1 reflection across the sagittal plane; exact |x| outside 4 mm.
+  const t=cl(u/4), smoothU=u*t*(2-t);
+  const bell=(a:number,b:number,w:number,h:number)=>Math.exp(-(((smoothU-a)/w)**2+((y-b)/h)**2));
   const side=fade(18,52,u)*fade(82,63,u)*fade(-8,22,z)*fade(-92,-63,y)*fade(2,-36,y);
   // Gaussian interpolation across all four samples keeps the surface C1.
   const row=(17-y)/63.8;

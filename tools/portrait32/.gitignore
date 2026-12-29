@@ -7,3 +7,7 @@ results
 
 eyes32.json
 ensemble/
+
+eye*32.json
+pose_sensitivity.json
+ensemble/

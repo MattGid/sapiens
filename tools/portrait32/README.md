@@ -28,3 +28,9 @@ Run `node --experimental-strip-types eye_contact_test.mjs` for the analytic cont
 ## Posed smile targets (not neutral mesh targets)
 
 `python smile_metrics.py` independently measures the aperture, corners and projected width of the central incisor pair from three front views, removing roll and image scale using the pupil axis. Broad smile targets: width 62.9–69.0 rig mm, central lip aperture 12.9–13.3, corner elevation relative to aperture midpoint 6.3–6.8, central incisor pair width 18.5–18.7. The milder smile has width 54.6, aperture 8.0 and corner lift 3.5. The projected incisor pair is not its 3D anatomical width; the current nominal 8.9 mm central incisors are already plausible. Do not widen or narrow the teeth from these projections alone. The different expressions should constrain separate animation states rather than be averaged into the neutral lip surface. For a comparable render, mark the same eight screen-space points and use measurements(row). Compare like-for-like expressions and avoid measuring a moving face during acquisition. Values depend on perspective, lip occlusion and assumed pupil distance.
+
+## Sagittal continuity and exact render topology
+
+`node --experimental-strip-types midline_test.mjs` checks the composed displacement field: sagittal derivative continuity, orbital edge continuity and sampled local Jacobian determinants. Smoothing preserves the previous amplitudes and is confined to the midline and the narrow orbital edge transitions. It is not a substitute for animated or dense mesh checks.
+
+`engine.mjs` now also writes the exact render triangulation (UV-expanded indices mapped to the original vertex order) and reconstructs the age-32 runtime age field independently of the offline verifier. `assess.py` compares the two paths at every rendered vertex and checks actual triangle normals. Regenerate inputs before running it. No original photos are needed for these checks. Keep generated mesh data and reports local.
