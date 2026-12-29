@@ -1,3 +1,4 @@
+import {skin32} from '../sapiens/skin32.ts';
 /**
  * DERİ DOKUSU: açılışta bir kez kurulur (`deriKur`), çizici `deriKod(küme)` metnini kendi gölgelendiricisinin önüne ekler ve
  * `deri(uv, fpx, fpy, gerinim)` çağırır. Bağlama kümesi (hepsi FRAGMENT | COMPUTE; `DERI_DUZEN`), 2048 hücre = 400 mm için bellek (varsayılan / hafif kip):
@@ -151,6 +152,12 @@ export function deriVeri(kisi: Kisi, yuz: Yuz, nokta: Isaret = NOKTA, secim: Pic
     { const [z, d] = kapakta(u, t); if (z > 0.01) { const w = Math.min(1, Math.max(0, (d - 4) / 4)); mel *= Math.exp(-z * (0.28 + 0.17 * w)); kan *= Math.exp(z * (0.8 - 0.15 * w)); } } /* kıvrımın üstü: pembemsi açık ten */
     let okE = 0; const kw = kulakta(u, t); { const y3 = !kulakH && kulakR.length ? yr : null; if (y3 && Math.abs(y3[0]) > 55 && y3[2] < 32 && y3[1] > -45 && y3[1] < 50) { let a = 0, b = 0; for (const z of kulakR) { const d = ((y3[0] - z[0]) ** 2 + (y3[1] - z[1]) ** 2 + (y3[2] - z[2]) ** 2) / (z[3] * z[3]); if (d > 7) continue; const g = Math.exp(-d); a += g * z[4]; b += g * z[5]; okE += g * z[6]; } mel *= Math.exp(a); kan *= Math.exp(b); } } okE += 0.1 * altta(u, t)[0]; P[q + k + 3] = Math.min(1, (P[q + k + 3] + okE) * (r3 ? r3(u, t)[0] : 1)); if (ya) P[q + k + 3] += (ya[2] - P[q + k + 3]) * ya[3]; if (kw > 0) { const [a, b, o] = kulakH!(yr!); mel = Math.exp(Math.log(mel) * (1 - kw) + (a - Math.log(kisi.melanin)) * kw); kan = Math.exp(Math.log(kan) * (1 - kw) + (b - Math.log(kisi.kan)) * kw); P[q + k + 3] += (o - P[q + k + 3]) * kw; }
     dort(Bv, q, iA, iD1 > 1e-3 ? P[q + 2 * k + 3] : 0, 0.25, du); dort(Bv, q + 2 * k, yuz.islak?.(u, t) ?? 8, e[17], e[18], e[19]); const y3 = yr; { Bv[q + 4 * k + 2] = kw; const z = ortaH?.(u, t); if (z) { { const w = (1 - kw) * (1 - (ya?.[3] ?? 0)); dort(Bv, q + 4 * k, z[0] * w, z[1] * w, kw, 0); mel *= Math.exp(z[0] * w * (1 - dk)); kan *= Math.exp(z[1] * w * (1 - dk)); /* taban da: göz kapağında öğretmenin payı yok */ z[2] *= w; } P[q + k + 3] = Math.min(1, Math.max(0.2, P[q + k + 3] + z[2])); } } if (y3) { const b2 = bp > 0 ? boyunH!(y3) : [0, 0]; dort(Bv, q + 3 * k, y3[0], y3[1], y3[2], b2[0]); Bv[q + 4 * k + 3] = b2[1]; } else dort(Bv, q + 3 * k, u * yuz.mm, t * yuz.mm, 0, 0); 
+    if(y3 && y3[2]>40 && kisi.ad==='adam'){
+      const wt=(1-dk)*(1-kw)*Math.min(1,(y3[2]-40)/30);
+      mel*=Math.exp(wt*skin32(y3[0],y3[1],0));
+      kan*=Math.exp(wt*skin32(y3[0],y3[1],1));
+      yag*=1-.14*wt;
+    }
     dort(Bv, q + k, mel * kisi.melanin, kan * kisi.kan * (kisi.erkek ? 1 : 0.9), yag * (kisi.erkek ? 1 : 0.8), bp);
   }
   { // Kırışık sayıları eğrilerin çevresine yayılır (σ 1,5 mm)
