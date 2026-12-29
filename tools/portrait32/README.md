@@ -20,3 +20,7 @@ The 25 local displacement functions leave eye contact surfaces protected. Retain
 After the steps above, set FIT_UNTIL to an absolute ISO 8601 timestamp with timezone and run `python ensemble.py`. Each trial resamples the hand-marked points, lens priors and borders in the first three silhouette sets, then refits all four camera poses and the surface. All trials use the same nominal initialization. FIT_OUTPUT defaults to ensemble. Use a fresh output directory after changing the data or model. Resume only with identical inputs. Keep trial data local.
 
 summary.txt reports the 5th, 50th and 95th percentiles in controls order. These are simulated sensitivities to assumed annotation noise. A narrow spread near a parameter bound can mean saturation. Check the held-out borders and the moving portrait before accepting any geometry change.
+
+## Eye-contact regression
+
+Run `node --experimental-strip-types eye_contact_test.mjs` for the analytic contact test. Regenerate the local mesh with engine.mjs after updating the branch; verify.mjs then applies the same contact constraint as the live age field and reports the number of adjusted eyelid vertices and the maximum correction. It compares to the original age-32 clearance (capped at 0.3 mm), so pre-existing intersections are not mistaken for new ones. This is a neutral-surface test, not a substitute for checking animated blink and gaze in WebGPU.

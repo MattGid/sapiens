@@ -1,4 +1,5 @@
 import {shape32} from '../sapiens/shape32.ts';
+import {preserveEyeContact32} from '../sapiens/eyeContact32.ts';
 import { portraitFit } from '../sapiens/fit32.ts';
 /** Şablon kafa: `kafaKur(kisi)`. Kafes tablosu → üç kez (Catmull-Clark, `yontu` yüzeyine izdüşüm) → hedef adamın yer değiştirmesi (`hedef.ts`: portrelere oturtulmuş biçim), yaş → nitelikler. */
 import { type Kafa, type Maske, type V3 } from '../sozlesme/kafa.ts';
@@ -45,11 +46,14 @@ export function yasAlan(): Float32Array<ArrayBuffer> { const b = (temel ??= teme
   // V2 is locked to display age 32. Use the engine's actual interpolation
   // age, so the displacement is in millimetres on the rendered head.
   const age=icYas(32), rest=b.kur(age), scale=0.001/agirlik(age)[1];
-  const fit=portraitFit();
+  const fit=portraitFit(), eyes=b.goz(age), lid=b.adlar.map(name=>/^goz\/[BF]/.test(name));
   for(let i=0;i<a.length;i++){
     const v=a[i]*3, j=n+i*3;
     const delta=fit(rest[v],rest[v+1],rest[v+2]);
     shape32(rest[v]+delta[0],rest[v+1]+delta[1],rest[v+2]+delta[2],delta);
+    // The original age blend opens the eyelid against its corneal surface.
+    // Enforce that clearance after BOTH portrait fields, including at the seam.
+    if(lid[b.parca[a[i]]]) preserveEyeContact32(rest[v],rest[v+1],rest[v+2],delta,eyes[rest[v]>0?0:1],gozYuzey);
     for(let d=0;d<3;d++) o[j+d]+=scale*delta[d];
   }
   return o; }
