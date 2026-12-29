@@ -41,7 +41,7 @@ for(const seed of [ADAM.tohum,ADAM.tohum+1,ADAM.tohum+2]){
     const {L,R}=c.goz;
     const smile=(c.kas[smileChannel]+c.kas[smileChannel+1])/2;
     const closure=Math.max(L.kapali,R.kapali), gaze=Math.max(Math.abs(L.x),Math.abs(R.x),Math.abs(L.y),Math.abs(R.y));
-    const key=[seed,Math.min(3,Math.floor(smile*4)),Math.min(3,Math.floor(closure*4)),gaze<7?0:1].join(':');
+    const key=[seed,Math.min(3,Math.floor(smile*4)),Math.min(3,Math.floor(closure*4)),gaze<7?0:1,i<1800?0:1].join(':');
     if(bins.has(key))continue;
     const h=halBakis({...c.bakis,L,R,ust:(L.ust+R.ust)/2,alt:(L.alt+R.alt)/2,altYan:(L.altYan+R.altYan)/2,kirpma:(L.kapali+R.kapali)/2});
     // Controller output is reused each frame; keep a deep copy.
@@ -55,11 +55,12 @@ scenarios.push(...bins.values());
 // to runtime geometry. The mild-smile reference does not establish a
 // unique controller strength, so test two plausible responses.
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
-const candidateHal=(pose,base,strength)=>Object.fromEntries(['L','R'].map(side=>{
+const candidateHal=(pose,base,strength,upperShare=.25)=>Object.fromEntries(['L','R'].map(side=>{
   const q=base[side], w=smooth(.15,.65,pose.smile)*(1-smooth(.12,.65,pose.closure));
   const extra=strength*w*(side==='R'?1.15:.85);
-  return [side,{...q,ust:q.ust+.25*extra,alt:q.alt+.75*extra}];
+  return [side,{...q,ust:q.ust+upperShare*extra,alt:q.alt+(1-upperShare)*extra}];
 }));
+const detailedCandidates=[{strength:1.2,upperShare:0},{strength:1.2,upperShare:.25},{strength:1.2,upperShare:.5},{strength:1.2,upperShare:.75},{strength:2,upperShare:0},{strength:2,upperShare:.25},{strength:2,upperShare:.5},{strength:2,upperShare:.75}];
 const report=[];
 const quantile=(a,q)=>{a.sort((a,b)=>a-b);return a[Math.floor(q*(a.length-1))]};
 for(const pose of scenarios){
@@ -67,7 +68,7 @@ for(const pose of scenarios){
  const measure=({K,k},h)=>{
    const q=K.konum.slice();kaymaUygula(q,kapakKayma(K,h,k));
    assert(q.every(Number.isFinite),'Nonfinite deformed geometry');
-   let gaps=[],closures=[],apertures={};
+   let gaps=[],closures=[],apertures={},pupilMargins={};
    for(const side of ['L','R']){
      const C=K.goz[side].merkez, axis=h[side].don[2], retract=geriMm(h[side]);
      const point=i=>[q[3*i]*1000-C[0]*1000,q[3*i+1]*1000-C[1]*1000,q[3*i+2]*1000-C[2]*1000+retract];
@@ -77,13 +78,13 @@ for(const pose of scenarios){
      // Straight-on orthographic central aperture: interpolate each visible
      // anterior margin at the eye centre, rather than assuming column 36.
      // Advisory only: reference image has a mild smile and camera perspective.
-     const marginY=name=>{
+     const marginY=(name,x=0)=>{
        const a=Array.from(K.egri['kapak_'+name+'_'+side],point);
        const hit=[];
        for(let i=1;i<a.length;i++){
          const l=a[i-1],r=a[i];
-         if(l[0]===r[0]||l[0]*r[0]>0)continue;
-         const t=-l[0]/(r[0]-l[0]);hit.push([l[1]+t*(r[1]-l[1]),l[2]+t*(r[2]-l[2])]);
+         if(l[0]===r[0]||(l[0]-x)*(r[0]-x)>0)continue;
+         const t=(x-l[0])/(r[0]-l[0]);hit.push([l[1]+t*(r[1]-l[1]),l[2]+t*(r[2]-l[2])]);
        }
        hit.sort((a,b)=>b[1]-a[1]);
        return hit[0]?.[0]??null;
@@ -91,6 +92,14 @@ for(const pose of scenarios){
      if((pose.live&&pose.gaze<7&&pose.closure<.3)||(pose.x===0&&pose.y===0&&pose.open===1)){
        const u=marginY('ust_on'),l=marginY('alt_on');
        apertures[side]=u===null||l===null?null:u-l;
+       // Approximate projected pupil centre along optical axis. Two depths
+       // bracket the iris plane (~9.5 rig mm) and corneal apex (12.6).
+       // These are head-local orthographic approximations, not refracted pixels.
+       pupilMargins[side]=[9.5,12.6].map(depth=>{
+         const x=depth*axis[0],y=depth*axis[1];
+         const up=marginY('ust_on',x),lo=marginY('alt_on',x);
+         return up===null||lo===null?null:[up-y,y-lo];
+       });
      }
      for(const ring of rings) for(const v of ring){
        const l=Math.hypot(...v); const cos=v.reduce((a,c,i)=>a+c*axis[i],0)/l;
@@ -101,11 +110,12 @@ for(const pose of scenarios){
      }
    }
    return {gapP05:quantile(gaps,.05),minGap:Math.min(...gaps),penetrations:gaps.filter(v=>v<-.25).length,
-     closureP95:closures.length?quantile(closures,.95):null,apertures};
+     closureP95:closures.length?quantile(closures,.95):null,apertures,pupilMargins};
  };
  const measured=sets.map(set=>measure(set,h));
  const candidates=pose.live?[1.2,2.0].map(strength=>measure(sets[1],candidateHal(pose,h,strength))):[];
- const {h:_h,...meta}=pose; report.push({pose:meta,original:measured[0],fitted:measured[1],candidates});
+ const detailed=pose.live&&pose.smile>=.25&&pose.gaze<7&&pose.closure<.3?detailedCandidates.map(v=>measure(sets[1],candidateHal(pose,h,v.strength,v.upperShare))):[];
+ const {h:_h,...meta}=pose; report.push({pose:meta,original:measured[0],fitted:measured[1],candidates,detailed});
 }
 // Regression threshold is explicitly relative to the original engine.
 const synthetic=report.filter(r=>!r.pose.live), live=report.filter(r=>r.pose.live);
@@ -125,6 +135,8 @@ const liveBins=[0,1,2,3].map(bin=>{
 console.log('Live controller CPU contact and aperture advisory',JSON.stringify({
   poses:live.length, maxAdded:Math.max(...live.map(r=>r.fitted.penetrations-r.original.penetrations)),
   closureRegressions:live.filter(r=>r.fitted.closureP95!==null&&r.original.closureP95!==null&&r.fitted.closureP95-r.original.closureP95>.1).length,liveBins}));
+assert(Math.max(...live.map(r=>r.fitted.penetrations-r.original.penetrations))<=0,'Live central wet-edge penetration regression');
+assert(live.every(r=>r.fitted.closureP95===null||r.original.closureP95===null||r.fitted.closureP95-r.original.closureP95<.1),'Live closure regression');
 const target={L:8.13,R:7.82};
 const trials=[1.2,2.0].map((strength,i)=>{
   const relevant=live.filter(r=>r.pose.smile>=.25&&r.pose.gaze<7&&r.pose.closure<.3&&['L','R'].every(side=>Number.isFinite(r.fitted.apertures[side])&&Number.isFinite(r.candidates[i].apertures[side])));
@@ -135,5 +147,22 @@ const trials=[1.2,2.0].map((strength,i)=>{
     closureRegressions:live.filter(r=>r.candidates[i].closureP95!==null&&r.fitted.closureP95!==null&&r.candidates[i].closureP95-r.fitted.closureP95>.1).length};
 });
 console.log('Unapplied smile lid response candidates',JSON.stringify(trials));
+// Native-resolution mild-smile photo: upper/lower exposure relative to pupil.
+// Anatomical L is screen-right. Do not fit a neutral shape or choose an exact
+// controller value from this one photo. Test whether candidate preference
+// survives both optical-depth assumptions and separate margin measurements.
+const marginTarget={L:[3.44,4.69],R:[3.75,4.07]};
+const valid=(m,d)=>['L','R'].every(s=>m.pupilMargins[s]?.[d]?.every(Number.isFinite));
+const error=(m,d)=>['L','R'].reduce((sum,s)=>sum+m.pupilMargins[s][d].reduce((a,v,i)=>a+Math.abs(v-marginTarget[s][i]),0),0)/4;
+const edgeAudit=detailedCandidates.map((params,i)=>{
+ const rows=[0,1].map(d=>{
+  const group=live.filter(r=>r.detailed.length&&valid(r.fitted,d)&&valid(r.detailed[i],d));
+  const paired=group.map(r=>error(r,r.detailed[i],d)-error(r,r.fitted,d));
+  return {depth:[9.5,12.6][d],count:group.length,baseline:med(group.map(r=>error(r,r.fitted,d))),candidate:med(group.map(r=>error(r,r.detailed[i],d))),medianPairedChange:med(paired),improved:paired.filter(v=>v<0).length};
+ });
+ const group=live.filter(r=>r.detailed.length);
+ return {...params,rows,maxAdded:Math.max(...group.map(r=>r.detailed[i].penetrations-r.fitted.penetrations))};
+});
+console.log('Separate pupil-relative margin sensitivity (unapplied)',JSON.stringify(edgeAudit));
 const worst=synthetic.reduce((a,b)=>b.fitted.gapP05-b.original.gapP05<a.fitted.gapP05-a.original.gapP05?b:a);
 console.log(JSON.stringify({poses:synthetic.length,wetEdgeSamples:synthetic.length*172*2,worstRelativeGap:worst,closures:report.filter(r=>r.pose.open===0),maxAddedPenetrations:Math.max(...synthetic.map(r=>r.fitted.penetrations-r.original.penetrations))}));
