@@ -44,8 +44,8 @@ export function portraitFit(){
   const tip=bell(0,-16,12,14)*fade(99,119,z);
   // Broad posed smiles informed the original fit, but permanent commissure
   // lift/width duplicates part of the existing smile controller. The exact
-  // neutral mesh had a 56.8 rig-mm corner span, wider than the mild reference
-  // (54.6). Retain half the photo-driven static residual as a conservative
+  // neutral mesh had a 56.8 rig-mm corner span. The re-marked mild smile is
+  // 61.3 projected rig mm, but is not neutral. Retain half the photo-driven static residual as a conservative
   // identity prior; the animation rig supplies the remaining expression.
   const smile=.5*bell(26,-53,15,14)*front;
   const cheek=bell(38,-19,22,25)*front;
