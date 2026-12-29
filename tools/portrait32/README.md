@@ -90,3 +90,10 @@ The 47 actual controller samples in CI 52450522996 produced no extra central con
 ## Pupil-relative lid response sensitivity
 
 Aperture alone cannot tell whether an upper lid is too high or a lower lid too low. The native unglassed reference was rechecked at 972×1267; approximate upper/lower exposures about the pupil are R 3.75/4.07 and L 3.44/4.69 projected rig units after eye-axis normalization (at least ±1.25 marking/pose uncertainty). The diagnostic now samples each controller bin in both halves of the time window, tests four upper/lower lift splits at two amplitudes, and scores each margin separately at the projected optical axis using 9.5 and 12.6 rig-unit pupil depths. This brackets a simple optical projection assumption, not a refracted camera render. The existing live contact and closure checks are now explicit assertions, not just logged measurements. All response variants remain unapplied pending pose-matched validation. Do not treat the reference as a neutral expression or tune the orbital mesh to this metric alone.
+
+
+## Optional smile-lid comparison, 29 December
+
+CI 52462406052 passed after repair of the pupil-margin diagnostic. On ten near-frontal smiling controller samples, the 2-unit response split 25% upper/75% lower reduced median pupil-relative error from 1.225 to 0.722 at the 9.5-depth assumption and 1.231 to 0.752 at 12.6. All ten improved at both assumed depths; no extra significant contact penetrations were recorded. The 50% split was less consistent across depths. These are approximate, unmatched-expression comparisons, not identity scores.
+
+An opt-in preview query, `?smileLids=1`, uses the exact same bounded response function as the CPU diagnostic, applied after halBakis and only when the internal age is within 0.05 of display age 32. No correction at rest or during full blink. Default behavior, underlying anatomy, optional glasses and photo calibration remain unchanged. The new path is for visual A/B review only; it does not establish GPU soft-tissue equivalence. Do not adopt as default without comparable rendered smiles and blink verification.

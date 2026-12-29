@@ -9,6 +9,7 @@ import {kurguAl,kurguEs,kapakKayma,kaymaUygula,halBul,geriMm} from '../../src/go
 import {Canli} from '../../src/huy/canli.ts';
 import {kasKanal} from '../../src/huy/kanal.ts';
 import {halBakis} from '../../src/goz/kapak_oynat.ts';
+import {smileLids32} from '../../src/sapiens/smileLids32.ts';
 import {yuzeyR} from '../../src/goz/olcu.ts';
 const age=icYas(32), template=kafaKur({...ADAM,yas:age});
 const base=kafaKur(ADAM), anchor=kurguAl(base);
@@ -52,14 +53,16 @@ assert(bins.size>0,'No live controller poses');
 scenarios.push(...bins.values());
 // Candidate response only: add a bounded cheek-driven lower-lid lift,
 // with a smaller upper-lid contribution and blink fade. It is NOT applied
-// to runtime geometry. The mild-smile reference does not establish a
+// to default runtime geometry; optional preview shares this function. The mild-smile reference does not establish a
 // unique controller strength, so test two plausible responses.
-const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
-const candidateHal=(pose,base,strength,upperShare=.25)=>Object.fromEntries(['L','R'].map(side=>{
-  const q=base[side], w=smooth(.15,.65,pose.smile)*(1-smooth(.12,.65,pose.closure));
-  const extra=strength*w*(side==='R'?1.15:.85);
-  return [side,{...q,ust:q.ust+upperShare*extra,alt:q.alt+(1-upperShare)*extra}];
-}));
+const candidateHal=(pose,base,strength,upperShare=.25)=>smileLids32(base,pose.smile,pose.closure,strength,upperShare);
+const guard=halBul(1,[0,0],0,'L'), guardBase={L:guard,R:guard};
+assert.equal(smileLids32(guardBase,0,0),guardBase,'Neutral expression changed');
+assert.equal(smileLids32(guardBase,1,1),guardBase,'Full blink changed');
+assert.equal(smileLids32(guardBase,NaN,0),guardBase,'Invalid activation changed lids');
+const full=smileLids32(guardBase,1,0);
+assert(Math.abs(full.L.ust-guard.ust-.425)<1e-9&&Math.abs(full.R.alt-guard.alt-1.725)<1e-9,'Comparison response changed');
+assert.equal(guardBase.L,guard,'Input was mutated');
 const detailedCandidates=[{strength:1.2,upperShare:0},{strength:1.2,upperShare:.25},{strength:1.2,upperShare:.5},{strength:1.2,upperShare:.75},{strength:2,upperShare:0},{strength:2,upperShare:.25},{strength:2,upperShare:.5},{strength:2,upperShare:.75}];
 const report=[];
 const quantile=(a,q)=>{a.sort((a,b)=>a-b);return a[Math.floor(q*(a.length-1))]};
@@ -163,6 +166,8 @@ const edgeAudit=detailedCandidates.map((params,i)=>{
  const group=live.filter(r=>r.detailed.length);
  return {...params,rows,maxAdded:Math.max(...group.map(r=>r.detailed[i].penetrations-r.fitted.penetrations))};
 });
-console.log('Separate pupil-relative margin sensitivity (unapplied)',JSON.stringify(edgeAudit));
+console.log('Separate pupil-relative margin sensitivity (default unchanged)',JSON.stringify(edgeAudit));
+const selected=trials[1]; assert(selected.maxAdded<=0 && selected.closureRegressions===0,'Opt-in response contact regression');
+assert(edgeAudit[5].maxAdded<=0,'Opt-in split contact regression');
 const worst=synthetic.reduce((a,b)=>b.fitted.gapP05-b.original.gapP05<a.fitted.gapP05-a.original.gapP05?b:a);
 console.log(JSON.stringify({poses:synthetic.length,wetEdgeSamples:synthetic.length*172*2,worstRelativeGap:worst,closures:report.filter(r=>r.pose.open===0),maxAddedPenetrations:Math.max(...synthetic.map(r=>r.fitted.penetrations-r.original.penetrations))}));
