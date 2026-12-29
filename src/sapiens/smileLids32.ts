@@ -1,5 +1,5 @@
 // Age-32 comparison only. All distances are rig units, not anatomical measurements.
-// Same response used by CPU regression and opt-in live renderer.
+// Quarantined offline response. Never route this helper into the live renderer.
 import type { KapakHal, Yan } from '../goz/kapak_oynat.ts';
 const smooth=(a:number,b:number,x:number)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 export function smileLids32(base: Record<Yan,KapakHal>, smile:number, closure:number, strength=2, upperShare=.25): Record<Yan,KapakHal> {

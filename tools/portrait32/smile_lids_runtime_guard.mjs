@@ -28,7 +28,7 @@ if(/\bsmileLids(?:32)?\b/.test(fs.readFileSync(new URL('../../index.html',import
 assert.deepEqual(routes,[],'Unsafe smile-lid response must remain offline-only until independent held-out dynamic topology and matched-expression visual evidence support it');
 const age=icYas(32),template=kafaKur({...ADAM,yas:age}),anchor=kurguAl(kafaKur(ADAM)),b=temelKur();
 const raw=fs.readFileSync('runtime32.bin'),p=new Float64Array(raw.buffer,raw.byteOffset,raw.byteLength/8),fit=Float32Array.from(template.konum,(_,j)=>p[3*b.asil[Math.floor(j/3)]+j%3]/1000);
-const K={...template,konum:fit},k=kurguEs(K,anchor,age),sides=['L','R'],strengths=[1.2,2.0];
+const K={...template,konum:fit},k=kurguEs(K,anchor,age),sides=['L','R'],strengths=[.05,.1,.2,.4,.6,.8,1.2,2.0];
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 function documentedCandidate(base,smile,closure,strength){return smileLids32(base,smile,closure,strength,.25);}
 const parts=Array.from(b.asil,i=>b.adlar[b.parca[i]]),triangles=[],regions=[],edgeMap=new Map();
@@ -63,6 +63,15 @@ function normal(q,t){
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),unitdot=(a,b)=>dot(a,b)/(Math.hypot(...a)*Math.hypot(...b));
 const area=n=>Math.hypot(...n)*500000;
 const countRegions=arr=>arr.reduce((a,i)=>(a[regions[i]]=(a[regions[i]]??0)+1,a),{});
+// Vertical aperture at the central anterior lid sample. This is not a
+// pose-matched camera projection or a pupil-relative identity metric.
+function aperture(q){
+ return sides.map(s=>{
+  const up=K.egri['kapak_ust_on_'+s], lo=K.egri['kapak_alt_on_'+s];
+  if(!up?.length||!lo?.length)throw Error('Missing anterior lid curves');
+  return 1000*(q[3*up[Math.floor(up.length/2)]+1]-q[3*lo[Math.floor(lo.length/2)]+1]);
+ });
+}
 function prepare(h){
  const q0=deform(h),n0=triangles.map(t=>normal(q0,t)),a0=n0.map(area),valid=a0.map((v,i)=>v>5e-7?i:-1).filter(i=>i>=0);
  return {q0,n0,a0,valid,c0:contact(q0,h)};
@@ -77,7 +86,8 @@ function assess(h,prepared,smile,closure,strength,tag){
   if(d0>.5&&d1<0){allNewOppositeEdges++;if(Math.min(a0[i],a0[j])>=.01)significantEdges++}
  }
  const min=valid.reduce((r,i)=>a[i]/a0[i]<a[r]/a0[r]?i:r,valid[0]),c=hc===h?c0:contact(q,hc);
- return {tag,strength,smile:+smile.toFixed(4),closure:+closure.toFixed(4),active:hc!==h,flips:flips.length,flipAreaRegions:countRegions(flips),flippedBaseAreaSum_mm2:+flips.reduce((s,i)=>s+a0[i],0).toFixed(5),flipsBaseAreaGe001:flips.filter(i=>a0[i]>=.01).length,flipsBaseAreaGe01:flips.filter(i=>a0[i]>=.1).length,collapse:collapse.length,collapseRegions:countRegions(collapse),collapseBaseAreaGe001:collapse.filter(i=>a0[i]>=.01).length,collapseBaseAreaGe01:collapse.filter(i=>a0[i]>=.1).length,minRatio:a[min]/a0[min],ratioMinBaseArea_mm2:a0[min],ratioMinCandidateArea_mm2:a[min],ratioMinRegion:regions[min],baseMinArea_mm2:Math.min(...valid.map(i=>a0[i])),candidateMinArea_mm2:Math.min(...valid.map(i=>a[i])),newOppositeEdges:allNewOppositeEdges,newOppositeEdgesBaseAreaGe001:significantEdges,addedPenetrations:c.n-c0.n,gapWorsening:c0.min-c.min};
+ const before=aperture(q0),after=aperture(q);
+ return {apertureReduction:before.map((v,i)=>v-after[i]),tag,strength,smile:+smile.toFixed(4),closure:+closure.toFixed(4),active:hc!==h,flips:flips.length,flipAreaRegions:countRegions(flips),flippedBaseAreaSum_mm2:+flips.reduce((s,i)=>s+a0[i],0).toFixed(5),flipsBaseAreaGe001:flips.filter(i=>a0[i]>=.01).length,flipsBaseAreaGe01:flips.filter(i=>a0[i]>=.1).length,collapse:collapse.length,collapseRegions:countRegions(collapse),collapseBaseAreaGe001:collapse.filter(i=>a0[i]>=.01).length,collapseBaseAreaGe01:collapse.filter(i=>a0[i]>=.1).length,minRatio:a[min]/a0[min],ratioMinBaseArea_mm2:a0[min],ratioMinCandidateArea_mm2:a[min],ratioMinRegion:regions[min],baseMinArea_mm2:Math.min(...valid.map(i=>a0[i])),candidateMinArea_mm2:Math.min(...valid.map(i=>a[i])),newOppositeEdges:allNewOppositeEdges,newOppositeEdgesBaseAreaGe001:significantEdges,addedPenetrations:c.n-c0.n,gapWorsening:c0.min-c.min};
 }
 function summarize(rows){
  const active=rows.filter(r=>r.active),max=(k)=>Math.max(0,...rows.map(r=>r[k])),min=(k)=>Math.min(...rows.map(r=>r[k]));
@@ -98,6 +108,20 @@ live.huy.tarif('qa-mild',[['yuz','gulumse',.45,0,.6,2,1,2]],10,true);
 for(let i=1;i<=45;i++){step();if(i%5===0)controlled.push(...pose('controlledMild-'+i));}
 live.huy.tarif('qa-grin',[['yuz','gul',.85,0,.6,2,1,2]],10,true);
 for(let i=1;i<=45;i++){step();if(i%5===0)controlled.push(...pose('controlledGrin-'+i));}
+// Report the strict all-frame envelope separately from the looser contact-only
+// metric. Rest is deliberately NOT included in the controlled score: it is
+// a separate identity requirement. No amplitude can be promoted by this test.
+const strict=r=>r.flips===0&&r.collapse===0&&r.newOppositeEdges===0&&r.addedPenetrations<=0;
+const sweep=strengths.map(strength=>{
+ const rows=controlled.filter(r=>r.strength===strength), idle=rest.find(r=>r.strength===strength);
+ const reduction=rows.map(r=>(r.apertureReduction[0]+r.apertureReduction[1])/2).sort((a,b)=>a-b);
+ return {strength,frames:rows.length,safeFrames:rows.filter(strict).length,
+  worstRatio:Math.min(...rows.map(r=>r.minRatio)),
+  medianApertureReduction:(reduction[8]+reduction[9])/2,
+  restApertureReduction:idle.apertureReduction,
+  restIdentity:idle.apertureReduction.every(v=>Math.abs(v)<1e-5)&&!idle.active};
+});
+console.log('Offline amplitude sweep: no automatic promotion',JSON.stringify(sweep));
 const controlledSummary={};
 for(const strength of strengths)for(const tag of ['controlledMild','controlledGrin'])controlledSummary[strength+' '+tag]=summarize(controlled.filter(x=>x.strength===strength&&x.tag.startsWith(tag)));
 // Candidate diagnostics deliberately do not fail default-only CI when offline
