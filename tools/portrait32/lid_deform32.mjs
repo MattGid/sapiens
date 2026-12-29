@@ -1,5 +1,6 @@
 // CPU reference deformation of actual V2 age-32 vertices; not a GPU test.
 // Compare identical poses on the original age blend and exact fitted age field.
+import './smile_lids_runtime_guard.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {kafaKur} from '../../src/kafes/kafa.ts';
@@ -53,7 +54,7 @@ assert(bins.size>0,'No live controller poses');
 scenarios.push(...bins.values());
 // Candidate response only: add a bounded cheek-driven lower-lid lift,
 // with a smaller upper-lid contribution and blink fade. It is NOT applied
-// to default runtime geometry; optional preview shares this function. The mild-smile reference does not establish a
+// to runtime geometry; helper is quarantined offline. The mild-smile reference does not establish a
 // unique controller strength, so test two plausible responses.
 const candidateHal=(pose,base,strength,upperShare=.25)=>smileLids32(base,pose.smile,pose.closure,strength,upperShare);
 const guard=halBul(1,[0,0],0,'L'), guardBase={L:guard,R:guard};
@@ -166,8 +167,8 @@ const edgeAudit=detailedCandidates.map((params,i)=>{
  const group=live.filter(r=>r.detailed.length);
  return {...params,rows,maxAdded:Math.max(...group.map(r=>r.detailed[i].penetrations-r.fitted.penetrations))};
 });
-console.log('Separate pupil-relative margin sensitivity (default unchanged)',JSON.stringify(edgeAudit));
-const selected=trials[1]; assert(selected.maxAdded<=0 && selected.closureRegressions===0,'Opt-in response contact regression');
-assert(edgeAudit[5].maxAdded<=0,'Opt-in split contact regression');
+console.log('Separate pupil-relative margin sensitivity (offline only; default unchanged)',JSON.stringify(edgeAudit));
+const selected=trials[1]; assert(selected.maxAdded<=0 && selected.closureRegressions===0,'Offline response contact regression');
+assert(edgeAudit[5].maxAdded<=0,'Offline split contact regression');
 const worst=synthetic.reduce((a,b)=>b.fitted.gapP05-b.original.gapP05<a.fitted.gapP05-a.original.gapP05?b:a);
 console.log(JSON.stringify({poses:synthetic.length,wetEdgeSamples:synthetic.length*172*2,worstRelativeGap:worst,closures:report.filter(r=>r.pose.open===0),maxAddedPenetrations:Math.max(...synthetic.map(r=>r.fitted.penetrations-r.original.penetrations))}));

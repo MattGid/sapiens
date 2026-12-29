@@ -19,7 +19,6 @@ import { PORTRE_BAKIS } from './portre.ts';
 import { KAPPA, SAHNE_F, gozBebegi, type BakisCikti } from './bakis.ts';
 import { Goz, type Don } from './goz.ts';
 import { type Harita } from './harita.ts';
-import { smileLids32 } from '../sapiens/smileLids32.ts';
 import { geriMm, halBakis, halBul, halEgri, kapakKayma, kivrimla, kaymaUygula, type KapakHal, type Kayma, type Yan, YANLAR } from './kapak_oynat.ts';
 import { KapakKart } from './kapak_kart.ts';
 import { hal58, kapakPayi, kenarOturt, koseFark, yasHal } from './kapak_hedef.ts';
@@ -33,7 +32,7 @@ import GOZW from './goz.wgsl?raw';
 export interface GozDurumu { /** Bakılan nokta, baş uzayında (m), ya da görme yönü (derece, başa göre: x adamın soluna, y yukarı). */ hedef?: V3; yon?: [number, number]; acikL?: number; acikR?: number; /** Göz kısma, 0–1. */ kisma?: number; /** Göz bebeği yarıçapı, mm. */ rp?: number; islak?: number }
 export interface GozEk extends Ek {
   goz: Goz; dinlenme: Float32Array; konum: Float32Array; /** Kapakları oynamış bütün deri köşeleri (f32×3, m) ve göz çevresinin gerinim haritası, kartta. */ konumT: GPUBuffer; gerinimH: GPUTexture;
-  /** Hâli bırakır; kapak `kapakla`da (ya da çizimde) oynar. Dönen kayma işlemci içindir ve yalnız okunursa hesaplanır (~15 ms): `z.kapak(...)` kullanan eski yol. */ duruma(d: GozDurumu): Kayma; bakistan(c: BakisCikti, islak?: number, smile32?: number): Kayma;
+  /** Hâli bırakır; kapak `kapakla`da (ya da çizimde) oynar. Dönen kayma işlemci içindir ve yalnız okunursa hesaplanır (~15 ms): `z.kapak(...)` kullanan eski yol. */ duruma(d: GozDurumu): Kayma; bakistan(c: BakisCikti, islak?: number): Kayma;
   kapakla(e: GPUCommandEncoder, girdi?: GPUBuffer, gerinimH?: GPUTexture): GPUBuffer; yasla(dinlenme: Float32Array, yas?: number): void;
   /** Canlı yaş (`src/yas`): kapak kayıtları, küre yeri, ak ve damar; karede çağrılabilir. Kirpik gölgesinin eğrileri 58'inki kalır. */ yasKat(yas: number, ...v: Parameters<KapakKart['yasKat']>): void;
   /** Göz küresi merkezlerinin yaşla kayması [L, R], m; son `yasKat`. */ kay?: readonly (readonly number[])[];
@@ -71,7 +70,7 @@ export async function gozEki(g: Gpu, kafa: Kafa, kisi: Kisi, TEMEL: string, ilk:
       const hal = Object.fromEntries(YANLAR.map((yan) => { const m = kafa.goz[yan].merkez, p = [h[0] - m[0], h[1] - m[1], h[2] - m[2]], s = yan === 'L' ? 1 : -1, x = (Math.atan2(p[0], p[2]) * 180) / Math.PI, y = (Math.atan2(p[1], Math.hypot(p[0], p[2])) * 180) / Math.PI, H = halBul((yan === 'L' ? d.acikL : d.acikR) ?? 1, [x, y], d.kisma, ekim ? undefined : yan); return [yan, { ...H, don: gozDon(x + s * KAPPA[0], y + KAPPA[1]) }]; })) as Record<'L' | 'R', KapakHal>;
       return kur(hal, d.rp ?? gozBebegi(SAHNE_F, yasi) / 2, d.islak ?? 0);
     },
-    bakistan: (c, islak = 0, smile32) => { const base=halBakis(c); return kur(smile32===undefined ? base : smileLids32(base,smile32,Math.max(c.L.kapali??c.kirpma,c.R.kapali??c.kirpma)), c.rp, islak); },
+    bakistan: (c, islak = 0) => kur(halBakis(c), c.rp, islak),
     kapakla(e, girdi, gerinimH) { yaz(); kart.is(e, gy, girdi, gerinimH); kapakli = true; durum = 'eski'; return kart.konum; },
     yasla(yeni, yas) { if (yas) { goz.yasla(yas); yasi = yas; } kafa0 = { ...kafa, konum: yeni.slice() }; if (kapakB) kivrimla(kafa0, kapakB); dinlenme.set(kafa0.konum); kart.bicim(kafa0.konum); { const d = kart.kenar.map((v, i) => v - kenar58[i]), w = agirlik(yasi), t = w.map((_, y) => (y === 2 ? [0, 0] : kapakPayi(kenar58, d, y))); yasPay = [0, 1].map((c) => t.reduce((v, x, y) => v + w[y] * x[c], 0)) as [number, number]; } islak0 = NaN; const h = simdi; kur(h, gozBebegi(SAHNE_F, yasi) / 2, v.L[26]); konum.set(dinlenme); kaymaUygula(konum, kapakKayma(kafa0, h)); },
     yasKat(yas, w, fark, kay, dinlen) { ek.kay = kay; goz.koseKay = { L: koseFark(kenar58, fark, w, 0), R: koseFark(kenar58, fark, w, 1) }; goz.yasla(yas); yasi = yas; if (payTablo?.[0] !== fark) payTablo = [fark, fark.map((f, j) => { const y = ([0, 1, 3] as const)[j], p = kapakPayi(kenar58, f.kenar, y); kenarOturt(kenar58, f, y, [kafa.goz.L.merkez, kafa.goz.R.merkez], p); return p; })]; yasPay = [0, 1].map((c) => payTablo![1].reduce((v, x, j) => v + (w[j] ?? 0) * x[c], 0)) as [number, number]; kart.yasKat(w, fark, kay, dinlen); YANLAR.forEach((y, i) => g.d.queue.writeBuffer(K[y].ek, 0, new Float32Array(kafa.goz[y].merkez.map((v, a) => v + kay[i][a])))); },
