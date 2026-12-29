@@ -158,7 +158,7 @@ const edgeAudit=detailedCandidates.map((params,i)=>{
  const rows=[0,1].map(d=>{
   const group=live.filter(r=>r.detailed.length&&valid(r.fitted,d)&&valid(r.detailed[i],d));
   const paired=group.map(r=>error(r.detailed[i],d)-error(r.fitted,d));
-  return {depth:[9.5,12.6][d],count:group.length,baseline:med(group.map(r=>error(r,r.fitted,d))),candidate:med(group.map(r=>error(r,r.detailed[i],d))),medianPairedChange:med(paired),improved:paired.filter(v=>v<0).length};
+  return {depth:[9.5,12.6][d],count:group.length,baseline:med(group.map(r=>error(r.fitted,d))),candidate:med(group.map(r=>error(r.detailed[i],d))),medianPairedChange:med(paired),improved:paired.filter(v=>v<0).length};
  });
  const group=live.filter(r=>r.detailed.length);
  return {...params,rows,maxAdded:Math.max(...group.map(r=>r.detailed[i].penetrations-r.fitted.penetrations))};
