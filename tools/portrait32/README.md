@@ -46,3 +46,7 @@ After regenerating the mesh, run `python nose_audit.py`. The camera is fitted on
 ## Local mesh compression
 
 Run `python mesh_stress.py` after engine and verify. Zero flipped triangles does not imply good deformation. This audit reports severe area compression and normal changes, with anatomical part labels and original-relative area. It distinguishes tiny triangles from meaningful mesh distortion. Use it to target any correction to the actual affected surface.
+
+## Orbital contact-zone preservation
+
+The local compression audit identified three near-collapsed eyelid triangles, including two at the upper central corneal contact patch. `protectOrbit32` attenuates the composed portrait field in the native contact patch before the existing radial clearance projection; the attenuation is smooth and fades away toward the orbital rim. The regression now rejects any rendered triangle below 25% of its prior V2 area (excluding degenerate source triangles). Verify the neutral result in CI, then review eyelid movement in the live renderer before tuning it further.

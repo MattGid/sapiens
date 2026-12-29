@@ -1,5 +1,5 @@
 import {shape32} from '../../src/sapiens/shape32.ts'
-import {preserveEyeContact32} from '../../src/sapiens/eyeContact32.ts'
+import {preserveEyeContact32, protectOrbit32} from '../../src/sapiens/eyeContact32.ts'
 import {gozYuzey} from '../../src/kafes/yuzey.ts'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
@@ -22,6 +22,7 @@ for(let i=0;i<a.length;i+=3) {
  const p=[original[i],original[i+1],original[i+2]]
  const d=[a[i]-p[0],a[i+1]-p[1],a[i+2]-p[2]]
  shape32(a[i],a[i+1],a[i+2],d)
+ protectOrbit32(...p,d,eyes[p[0]>0?0:1]);
  if(lid[i/3]) {
   const before=[...d], c=eyes[p[0]>0?0:1]
   preserveEyeContact32(...p,d,c,gozYuzey)

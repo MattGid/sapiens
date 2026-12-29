@@ -18,6 +18,7 @@ valid=B>1e-7
 ratio=C/np.maximum(B,1e-12)
 bad=np.flatnonzero(valid&(ratio<.25))
 print('triangles below 25 percent baseline area',len(bad))
+assert len(bad)==0, 'Severe local triangle compression in portrait correction'
 for k in bad[np.argsort(ratio[bad])[:12]]:
     p=base[tri[k]].mean(axis=0)
     print('compression',round(ratio[k],4),'base area mm2',round(B[k]/2,6),

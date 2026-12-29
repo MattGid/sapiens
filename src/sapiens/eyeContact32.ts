@@ -20,3 +20,19 @@ export function preserveEyeContact32(
   }
   return delta;
 }
+
+// Smoothly preserve the native orbital contact zone. The free-form portrait
+// displacement previously moved the central eyelid tangentially, then the
+// corneal projection compressed three small triangles (minimum area 1.4%).
+// Keep the measured outer brow/cheek adjustments but fade the displacement
+// to zero over the existing eyelid's contact zone before radial projection.
+export function protectOrbit32(
+  x:number,y:number,z:number,delta:number[],center:readonly number[],
+): number[] {
+  const smooth=(t:number)=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+  const distance=Math.hypot((x-center[0])/15,(y-center[1])/10);
+  const front=smooth((z-center[2]+8)/12);
+  const amount=1-front*(1-smooth((distance-.9)/.75));
+  for(let i=0;i<3;i++)delta[i]*=amount;
+  return delta;
+}
