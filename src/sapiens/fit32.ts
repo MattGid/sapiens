@@ -39,10 +39,13 @@ export function portraitFit(){
   const bridge=bell(0,5,10,22)*fade(85,100,z);
   const brow=bell(30,36,25,11)*front;
   const ear=fade(66,82,u)*fade(-52,-28,y)*fade(49,29,y)*fade(-44,-21,z)*fade(45,20,z);
-  const dx=s*(.95*jawWidth+.78*nw*wing*fade(0,13,u)+(.78*mw+1.2)*smile*fade(0,20,u)+1.5*cheek-3.1*ear);
-  const dy=-.99*chin*pad-ny*(.71*nose+.43*wing)-my*.73*smile+1.05*cheek-1.45*brow-2.2*ear;
+  const dx=s*(.95*jawWidth+1.20*nw*wing*fade(0,13,u)+(.78*mw-.8)*smile*fade(0,20,u)+1.15*cheek-3.1*ear);
+  const dy=-.99*chin*pad-ny*(.71*nose+.43*wing)-my*.73*smile+0.45*cheek-2.35*brow-2.2*ear;
   // Oblique reference: straighter dorsum, less bulbous tip, defined chin pad.
-  const dz=2.25*bridge-1.6*tip+1.9*cheek+0.25*pad-1.75*brow+2.35*bell(0,-56,26,13)*front - 1.1*bell(34,-40,9,16)*front;
-  return [dx,dy,dz];
+  const dz=2.55*bridge-0.4*tip+.45*cheek+0.25*pad-1.75*brow+2.35*bell(0,-56,26,13)*front + 1.2*bell(30,-35,10,18)*front;
+  const philtrum=bell(0,-43,22,9)*front;
+  const lip=bell(0,-58,22,7)*front;
+  return [dx,dy + 1.25*smile - 1.3*tip - .75*lip, dz + 1.7*philtrum + 1.4*lip];
+
  };
 }

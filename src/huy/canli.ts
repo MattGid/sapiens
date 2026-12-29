@@ -49,8 +49,8 @@ export class Canli {
     // Small lower-lid lift during the smile, released through the blink.
     for (const eye of [0, 2]) {
       const lift = gulen * kis(1 - h.kapak[eye] * 1.5, 0, 1);
-      h.kapak[eye + 1] += 0.16 * lift;
-      h.kapak[eye] += 0.032 * lift;
+      h.kapak[eye + 1] += 0.08 * lift;
+      h.kapak[eye] += 0.014 * lift;
     }
     const { gulEt } = this.huy.Y; if (gulEt > 1e-6) for (const y of [0, 1]) { // YAŞLI GÜLÜŞÜNDE ÜST YÜZ: torbanın oluğunu yalnız göz halkası kaldırır (kas alanı: tam kasta 3,9–5,4 mm; elmacık 0,4). Kısmadan sonra uygulanır: et kalkar, kapak fazladan kapanmaz; kaşı indiren ve çatan kaslar gevşer.
       const s = gulEt * yum(0.12, 0.4, h.kas[GULEN + y]), k = (ad: Parameters<typeof kasKanal>[0]): number => kasKanal(ad, y); kas[k('goz_dis')] = Math.min(1, kas[k('goz_dis')] * (1 + 0.55 * s)); for (const ad of ['inen', 'kas_catan'] as const) kas[k(ad)] *= 1 - 0.8 * s; kas[k('alin_ic')] += 0.08 * s; kas[k('alin_dis')] += 0.08 * s; }
