@@ -16,6 +16,12 @@ const fade=(a:number,b:number,x:number)=>{const t=cl((x-a)/(b-a));return t*t*(3-
 export function portraitFit(){
  const initial=norm(start), target=refs.map(norm);
  const [nw,ny,mw,my,chin,...jaw]=initial.map((v,i)=>0.55*target[0][i]+0.45*target[1][i]-v);
+ // Marked in the centred preview after the first fit. Reproject in the
+ // same units and damp remaining errors to allow for movement and perspective.
+ const check=norm({eyes:[178,326,322,322],nose:[207,412,293,413],
+   mouth:[182,460,326,454],chin:599,jaw:[130,128,123,115]});
+ const [wingX,noseY,lipX,lipY]=check.map((v,i)=>
+    Math.max(-1.5,Math.min(1.5,.55*target[0][i]+.45*target[1][i]-v)));
  // Compact radial controls. Interpolate silhouette residuals in eye-relative
  // rows, excluding the ears, then constrain the front and profile separately.
  return (x:number,y:number,z:number)=>{
@@ -39,13 +45,17 @@ export function portraitFit(){
   const bridge=bell(0,5,10,22)*fade(85,100,z);
   const brow=bell(30,36,25,11)*front;
   const ear=fade(66,82,u)*fade(-52,-28,y)*fade(49,29,y)*fade(-44,-21,z)*fade(45,20,z);
-  const dx=s*(.95*jawWidth+1.20*nw*wing*fade(0,13,u)+(.78*mw-.8)*smile*fade(0,20,u)+1.15*cheek-3.1*ear);
+  const dx=s*(.95*jawWidth+1.20*nw*wing*fade(0,13,u)+(.78*mw-.8)*smile*fade(0,20,u)+1.15*cheek*fade(0,14,u)-3.1*ear);
   const dy=-.99*chin*pad-ny*(.71*nose+.43*wing)-my*.73*smile+0.45*cheek-2.35*brow-2.2*ear;
   // Oblique reference: straighter dorsum, less bulbous tip, defined chin pad.
   const dz=2.55*bridge-0.4*tip+.45*cheek+0.25*pad-1.75*brow+2.35*bell(0,-56,26,13)*front + 1.2*bell(30,-35,10,18)*front;
   const philtrum=bell(0,-43,22,9)*front;
   const lip=bell(0,-58,22,7)*front;
-  return [dx,dy + 1.25*smile - 1.3*tip - .75*lip, dz + 1.7*philtrum + 1.4*lip];
+  const chinCorner=bell(29,-87,16,16)*front;
+  const lateral=.64*wingX*wing + .68*lipX*smile - 1.9*chinCorner;
+  const lift=-.62*noseY*wing - .35*lipY*smile + .8*chinCorner;
+  return [dx+s*lateral*fade(0,14,u),dy+lift+1.25*smile-2.05*tip-.4*lip,
+    dz+1.85*philtrum+1.7*lip];
 
  };
 }

@@ -110,7 +110,7 @@ export class Huy {
     // A friendly resting smile, released for deliberate interactions.
     const portraitSmile = this.bosta ? 1 : 0;
     kas({ elmacik_buyuk: 0.86, dudak_kaldiran: 1.0, altdudak_indiren: 0.15, goz_dis: 0.38, gulme: 0.4, kanat_kaldiran: 0.08 }, portraitSmile);
-    T[C.cene] += 2.15 * portraitSmile; T[C.dil] -= 0.40 * portraitSmile;
+    T[C.cene] += 1.92 * portraitSmile; T[C.dil] -= 0.40 * portraitSmile;
     for (const y of [0, 1] as const) {
       T[kasKanal('kas_catan', y)] *= 1 - 0.60 * portraitSmile;
       T[kasKanal('inen', y)] *= 1 - 0.42 * portraitSmile;
