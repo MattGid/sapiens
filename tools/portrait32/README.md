@@ -38,3 +38,7 @@ Run `node --experimental-strip-types eye_contact_test.mjs` for the analytic cont
 ## Expression-selection sensitivity
 
 Run `OPENBLAS_NUM_THREADS=1 python pose_sensitivity.py --trials 32`. This finite diagnostic needs the existing landmark annotations only. Paired camera fits compare all landmarks with a selection excluding chin, lip and labial marks and downweighting smile-dependent nasal marks. The output remains local and cannot automatically modify the anatomy. Do not interpret excluded landmark intervals (which collapse to their priors) as certainty. In the first 32 paired fits, tip lowering remained supported, while nostril and alar depth corrections weakened when the broad-smile evidence was reduced. This is a reason to avoid more aggressive nose-depth changes until an independent rendered profile is available.
+
+## Independent nasal projection audit
+
+After regenerating the mesh, run `python nose_audit.py`. The camera is fitted only to the actual model's eye corners and approximate ear landmarks, not the nose or the smile. It reports projection residuals for the nasal tip, alae and subnasale, evaluates a bounded local six-control candidate on held-out photo views, and checks triangle orientation. It never writes a runtime shape or uploads reference photos. The ear correspondences and expression differences limit precision; a candidate is advisory until checked in motion.

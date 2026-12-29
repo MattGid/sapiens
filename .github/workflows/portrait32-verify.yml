@@ -37,7 +37,8 @@ jobs:
           python solve32.py > /tmp/sapiens32-calibration.log
           node --experimental-transform-types verify.mjs
           python assess.py
+          python nose_audit.py
       - name: Remove generated local model and calibration data
         if: always()
         working-directory: tools/portrait32
-        run: rm -f ./*.bin ./*.npy ./*.npz eyes32.json /tmp/sapiens32-calibration.log
+        run: rm -f ./*.bin ./*.npy ./*.npz eyes32.json landmarks32.json /tmp/sapiens32-calibration.log

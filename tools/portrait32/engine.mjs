@@ -35,3 +35,7 @@ console.log({runtimeFieldSeamError_mm:seamError,renderTriangles:tri.length/3});
 fs.writeFileSync('runtime32.bin',Buffer.from(runtime.buffer));
 for(let i=0;i<p.length;i+=3){let a=f(p[i],p[i+1],p[i+2]);for(let j=0;j<3;j++)p[i+j]+=a[j]}
 fs.writeFileSync('v2.bin',Buffer.from(p.buffer))
+
+// Export named anatomical vertices in the same ordering as runtime32.bin.
+const landmarks=Object.fromEntries(Object.entries(b.sabit.nokta).map(([name,i])=>[name,b.asil[i]]));
+fs.writeFileSync('landmarks32.json',JSON.stringify(landmarks));
