@@ -6,6 +6,9 @@ import {kafaKur} from '../../src/kafes/kafa.ts';
 import {ADAM} from '../../src/sozlesme/kisi.ts';
 import {icYas} from '../../src/yas/yas.ts';
 import {kurguAl,kurguEs,kapakKayma,kaymaUygula,halBul,geriMm} from '../../src/goz/kapak_oynat.ts';
+import {Canli} from '../../src/huy/canli.ts';
+import {kasKanal} from '../../src/huy/kanal.ts';
+import {halBakis} from '../../src/goz/kapak_oynat.ts';
 import {yuzeyR} from '../../src/goz/olcu.ts';
 const age=icYas(32), template=kafaKur({...ADAM,yas:age});
 const base=kafaKur(ADAM), anchor=kurguAl(base);
@@ -25,10 +28,32 @@ const scenarios=[];
 for(const x of [-18,0,18]) for(const y of [-12,0,12])
   for(const open of [1,.75,.5,.25,0]) scenarios.push({x,y,open,squint:0});
 for(const squint of [.25,.5,.75]) scenarios.push({x:0,y:0,open:1,squint});
+// Sample actual live controller frames at 10 Hz. Choose a deterministic
+// representative per smile/gaze/blink bin, not the most flattering frame.
+// The renderer's bakistan() calls halBakis() on these same per-eye fields.
+const bins=new Map(), smileChannel=kasKanal('elmacik_buyuk',0);
+for(const seed of [ADAM.tohum,ADAM.tohum+1,ADAM.tohum+2]){
+  const live=new Canli({...ADAM,yas:age},seed);live.yasla(age);
+  for(let i=0;i<3600;i++){
+    const t=i/60;
+    const c=live.adim(1/60,{isaret:t%12<4?null:[.12*Math.sin(t),.06*Math.cos(t*.7),.16],kamera:[0,.02,.8],F:40000,olay:[]});
+    if(i%6)continue;
+    const {L,R}=c.goz;
+    const smile=(c.kas[smileChannel]+c.kas[smileChannel+1])/2;
+    const closure=Math.max(L.kapali,R.kapali), gaze=Math.max(Math.abs(L.x),Math.abs(R.x),Math.abs(L.y),Math.abs(R.y));
+    const key=[seed,Math.min(3,Math.floor(smile*4)),Math.min(3,Math.floor(closure*4)),gaze<7?0:1].join(':');
+    if(bins.has(key))continue;
+    const h=halBakis({...c.bakis,L,R,ust:(L.ust+R.ust)/2,alt:(L.alt+R.alt)/2,altYan:(L.altYan+R.altYan)/2,kirpma:(L.kapali+R.kapali)/2});
+    // Controller output is reused each frame; keep a deep copy.
+    bins.set(key,{live:true,seed,frame:i,smile,closure,gaze,h:JSON.parse(JSON.stringify(h))});
+  }
+}
+assert(bins.size>0,'No live controller poses');
+scenarios.push(...bins.values());
 const report=[];
 const quantile=(a,q)=>{a.sort((a,b)=>a-b);return a[Math.floor(q*(a.length-1))]};
 for(const pose of scenarios){
- const h=Object.fromEntries(['L','R'].map(side=>[side,halBul(pose.open,[pose.x,pose.y],pose.squint,side)]));
+ const h=pose.h??Object.fromEntries(['L','R'].map(side=>[side,halBul(pose.open,[pose.x,pose.y],pose.squint,side)]));
  const measured=sets.map(({K,k})=>{
    const q=K.konum.slice();kaymaUygula(q,kapakKayma(K,h,k));
    assert(q.every(Number.isFinite),'Nonfinite deformed geometry');
@@ -53,7 +78,7 @@ for(const pose of scenarios){
        hit.sort((a,b)=>b[1]-a[1]);
        return hit[0]?.[0]??null;
      };
-     if(pose.x===0&&pose.y===0&&pose.open===1){
+     if((pose.live&&pose.gaze<7&&pose.closure<.3)||(pose.x===0&&pose.y===0&&pose.open===1)){
        const u=marginY('ust_on'),l=marginY('alt_on');
        apertures[side]=u===null||l===null?null:u-l;
      }
@@ -61,21 +86,32 @@ for(const pose of scenarios){
        const l=Math.hypot(...v); const cos=v.reduce((a,c,i)=>a+c*axis[i],0)/l;
        gaps.push(l-yuzeyR(cos));
      }
-     if(pose.open===0) for(const v of rings[0]){
+     if(pose.open===0||(pose.live&&h[side].kirp>=.99)) for(const v of rings[0]){
        closures.push(Math.min(...rings[1].map(w=>Math.hypot(...v.map((x,i)=>x-w[i])))));
      }
    }
    return {gapP05:quantile(gaps,.05),minGap:Math.min(...gaps),penetrations:gaps.filter(v=>v<-.25).length,
      closureP95:closures.length?quantile(closures,.95):null,apertures};
  });
- report.push({pose,original:measured[0],fitted:measured[1]});
+ const {h:_h,...meta}=pose; report.push({pose:meta,original:measured[0],fitted:measured[1]});
 }
 // Regression threshold is explicitly relative to the original engine.
-const maxAdded=Math.max(...report.map(r=>r.fitted.penetrations-r.original.penetrations));
-const maxClosureRegression=Math.max(...report.filter(r=>r.pose.open===0).map(r=>r.fitted.closureP95-r.original.closureP95));
+const synthetic=report.filter(r=>!r.pose.live), live=report.filter(r=>r.pose.live);
+const maxAdded=Math.max(...synthetic.map(r=>r.fitted.penetrations-r.original.penetrations));
+const maxClosureRegression=Math.max(...synthetic.filter(r=>r.pose.open===0).map(r=>r.fitted.closureP95-r.original.closureP95));
 assert(maxAdded<=0,'Additional central wet-edge penetrations below -0.25 rig mm');
 assert(maxClosureRegression<.1,'Full-closure separation worsened by more than 0.1 rig mm');
 // Screen-right corresponds to anatomical left for a frontal portrait.
 console.log('Central lid aperture advisory (screen left/right target approx 7.82 / 8.13 rig mm; uncertainty at least 1.25 mm)',JSON.stringify(report.filter(r=>r.pose.x===0&&r.pose.y===0&&r.pose.open===1).map(r=>({squint:r.pose.squint,original:r.original.apertures,fitted:r.fitted.apertures}))));
-const worst=report.reduce((a,b)=>b.fitted.gapP05-b.original.gapP05<a.fitted.gapP05-a.original.gapP05?b:a);
-console.log(JSON.stringify({poses:report.length,wetEdgeSamples:report.length*172*2,worstRelativeGap:worst,closures:report.filter(r=>r.pose.open===0),maxAddedPenetrations:Math.max(...report.map(r=>r.fitted.penetrations-r.original.penetrations))}));
+const med=a=>a.length?quantile(a,.5):null;
+const liveBins=[0,1,2,3].map(bin=>{
+  const group=live.filter(r=>Math.min(3,Math.floor(r.pose.smile*4))===bin&&r.pose.gaze<7&&r.pose.closure<.3);
+  return {smileBin:bin,count:group.length,
+    L:med(group.map(r=>r.fitted.apertures.L).filter(Number.isFinite)),
+    R:med(group.map(r=>r.fitted.apertures.R).filter(Number.isFinite))};
+});
+console.log('Live controller CPU contact and aperture advisory',JSON.stringify({
+  poses:live.length, maxAdded:Math.max(...live.map(r=>r.fitted.penetrations-r.original.penetrations)),
+  closureRegressions:live.filter(r=>r.fitted.closureP95!==null&&r.original.closureP95!==null&&r.fitted.closureP95-r.original.closureP95>.1).length,liveBins}));
+const worst=synthetic.reduce((a,b)=>b.fitted.gapP05-b.original.gapP05<a.fitted.gapP05-a.original.gapP05?b:a);
+console.log(JSON.stringify({poses:synthetic.length,wetEdgeSamples:synthetic.length*172*2,worstRelativeGap:worst,closures:report.filter(r=>r.pose.open===0),maxAddedPenetrations:Math.max(...synthetic.map(r=>r.fitted.penetrations-r.original.penetrations))}));
