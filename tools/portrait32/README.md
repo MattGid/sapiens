@@ -67,3 +67,7 @@ The unglassed mild-smile reference was inspected at native resolution. The pupil
 
 
 Results (29 Dec 2026, branch commit df879617): the 64-trial check still found controls 2, 3 and 8 saturated; all 27 tested jaw-strength combinations passed the local topology guard, but each of four held-out-view selections and the full-view selection preferred the unmodified strengths. Keep current jaw geometry. The exact-render triangulation retained zero inversions and a minimum relative triangle area of 0.402. Silhouette error remains 3.434 rig units against the pre-shape 5.284 baseline. CI run 52435642553 passed; live GPU animation and the local continuous solver remain unverified. Next evidence needed is actual rendered mild/broad smile geometry and eyelid contact in motion, not more jaw narrowing based on saturated controls.
+
+## CPU eyelid deformation audit
+
+`node --experimental-transform-types lid_deform32.mjs` uses the exact exported age-32 surface, rebuilds age-specific eyelid records and runs the engine CPU lid deformation across 48 gaze/blink/squint poses on both original and fitted geometry. It reports central wet-edge clearance against the rotated and retracted optical surface and nearest opposite lid separation at full closure. This is an advisory paired measurement, not a WebGPU validation or a physical anatomy measurement. No source photos or generated mesh are uploaded.

@@ -43,6 +43,7 @@ jobs:
           python mouth_audit.py
           python smile_metrics.py
           python jaw_sensitivity.py
+          node --experimental-transform-types lid_deform32.mjs
       - name: Finite fitting sensitivity (no source photos)
         working-directory: tools/portrait32
         run: |
