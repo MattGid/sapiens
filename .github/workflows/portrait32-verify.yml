@@ -1,0 +1,43 @@
+name: V2 age-32 geometry regression
+on:
+  push:
+    branches: [sapiens-v2]
+    paths:
+      - 'src/**'
+      - 'tools/portrait32/**'
+      - '.github/workflows/portrait32-verify.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mesh:
+    if: github.ref == 'refs/heads/sapiens-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy scipy
+      - name: Geometry field and eye contact
+        working-directory: tools/portrait32
+        run: |
+          node --experimental-strip-types midline_test.mjs
+          node --experimental-strip-types eye_contact_test.mjs
+      - name: Rebuild and compare exact render mesh
+        working-directory: tools/portrait32
+        run: |
+          node --experimental-transform-types engine.mjs
+          python solve32.py > /tmp/sapiens32-calibration.log
+          node --experimental-transform-types verify.mjs
+          python assess.py
+      - name: Remove generated local model and calibration data
+        if: always()
+        working-directory: tools/portrait32
+        run: rm -f ./*.bin ./*.npy ./*.npz eyes32.json /tmp/sapiens32-calibration.log
