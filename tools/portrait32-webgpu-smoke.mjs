@@ -3,16 +3,19 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { icYas } from '../src/yas/yas.ts';
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,
- args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu-watchdog','--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 try{
  const page=await browser.newPage({viewport:{width:384,height:512},deviceScaleFactor:1});
  const errors=[];
  page.on('pageerror',e=>errors.push(String(e)));
  page.on('console',m=>{if(m.type()==='error'){const t=m.text();errors.push(t);console.error(t)}});
  await page.goto('http://127.0.0.1:4173/?lang=en&hafif=1&alet=0&elle=cabuk&isci=2',{waitUntil:'domcontentloaded',timeout:30000});
- const gpu=await page.evaluate(async()=>{const a=await navigator.gpu?.requestAdapter();return a?{available:true,description:a.info?.description,backend:a.info?.architecture,fallback:a.info?.isFallbackAdapter}:null});
- console.log('Browser WebGPU adapter',JSON.stringify(gpu));assert.ok(gpu?.available,'No WebGPU adapter in software browser');
- await page.waitForFunction(()=>{const d=window.nobody?.durum;return d?.yas&&d?.dokunulur&&['hazir','isik'].includes(d.evre)},null,{timeout:180000});
+ console.log('Browser version',browser.version());
+ assert.ok(await page.evaluate(()=>!!navigator.gpu),'No WebGPU API in software browser');
+ // The scene worker owns the adapter/device. Avoid opening a competing main-thread adapter.
+ await page.waitForFunction(()=>{const d=window.nobody?.durum;return d&&((d.yas&&d.dokunulur&&['hazir','isik'].includes(d.evre))||!['aciliyor','siluet','hazir','isik'].includes(d.evre))},null,{timeout:150000});
+ const state=await page.evaluate(()=>window.nobody.durum);
+ assert.ok(state.yas&&state.dokunulur&&['hazir','isik'].includes(state.evre),'Renderer initialization failed: '+JSON.stringify({state,errors}));
  const call=(name,...args)=>page.evaluate(([name,args])=>window.nobody.cagri(name,...args),[name,args]);
  const age=await call('yas');console.log('Engine age',age,'expected',icYas(32));assert.ok(Number.isFinite(age)&&Math.abs(age-icYas(32))<.02,'Wrong display-age mapping');
  const sample=async(tag)=>{
