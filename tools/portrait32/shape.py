@@ -13,7 +13,9 @@ def basis(points):
  mask=fade((np.hypot((a-32)/14,(points[:,1]-16)/10)-.64)/.72)
  M=np.zeros((len(points),3,len(controls)))
  for i,row in enumerate(controls):
-  axis=int(row[6]);M[:,axis,i]=np.exp(-np.sum(((b-row[:3])/row[3:6])**2,axis=1))*mask
+  axis=int(row[6]);q=b.copy();t=np.clip(a/4,0,1)
+  if axis!=0:q[:,0]=a*t*(2-t)
+  M[:,axis,i]=np.exp(-np.sum(((q-row[:3])/row[3:6])**2,axis=1))*mask
   if axis==0:M[:,axis,i]*=np.sign(points[:,0])*fade(a/10)
  return M
 def fit_surface(cams, target, verbose=False):
