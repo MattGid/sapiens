@@ -1,3 +1,4 @@
+import { portraitFit } from '../sapiens/fit32.ts';
 /** Şablon kafa: `kafaKur(kisi)`. Kafes tablosu → üç kez (Catmull-Clark, `yontu` yüzeyine izdüşüm) → hedef adamın yer değiştirmesi (`hedef.ts`: portrelere oturtulmuş biçim), yaş → nitelikler. */
 import { type Kafa, type Maske, type V3 } from '../sozlesme/kafa.ts';
 import type { Kisi } from '../sozlesme/kisi.ts';
@@ -18,7 +19,7 @@ import { TABAN } from './taban_tablo.ts';
 import { tabloKonum, tabloUv } from './tablo.ts';
 import { gozKay, yalinFark, yasAg, yasFark, yasKat, type YasAg } from '../yas/bicim.ts';
 import { yasDuzle } from '../yas/duzle.ts';
-import { ADAM_YAS, agirlik, ANAHTAR, SIRA } from '../yas/yas.ts';
+import { ADAM_YAS, icYas, agirlik, ANAHTAR, SIRA } from '../yas/yas.ts';
 import { GOZ_R, egri as ara_, gozYuzey } from './yuzey.ts';
 
 tabanVer(() => tabanOku(baytlar(TABAN))); // 0,45 sn'lik taban hesabı yerine
@@ -40,6 +41,15 @@ let temel: Temel | undefined;
 export const yasKonum = (yas: number): Float32Array => konumKur((temel ??= temelKur()), yas);
 /** Kartın yaş alanı: 8, 24 ve 90'nın 58'den farkı (m, çizim sırası, art arda xyz). `yasKonum(y)` = 58 + Σ ağırlık · fark. Kare dışında, ~0,15 sn. */
 export function yasAlan(): Float32Array<ArrayBuffer> { const b = (temel ??= temelKur()), a = b.asil, n = 3 * a.length, o = new Float32Array(3 * n); b.fark().forEach((f, s) => { for (let i = 0, j = s * n; i < a.length; i++, j += 3) { const v = 3 * a[i]; o[j] = f[v] / 1000; o[j + 1] = f[v + 1] / 1000; o[j + 2] = f[v + 2] / 1000; } });
+  // V2 is locked to display age 32. Use the engine's actual interpolation
+  // age, so the displacement is in millimetres on the rendered head.
+  const age=icYas(32), rest=b.kur(age), scale=0.001/agirlik(age)[1];
+  const fit=portraitFit();
+  for(let i=0;i<a.length;i++){
+    const v=a[i]*3, j=n+i*3;
+    const delta=fit(rest[v],rest[v+1],rest[v+2]);
+    for(let d=0;d<3;d++) o[j+d]+=scale*delta[d];
+  }
   return o; }
 /** O yaşın göz küresi merkezleri, m. */
 export const yasGozler = (yas: number): [V3, V3] => (temel ??= temelKur()).goz(yas).map((m) => m.map((v) => v / 1000)) as [V3, V3];
