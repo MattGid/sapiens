@@ -42,7 +42,12 @@ export function portraitFit(){
   const nose=bell(0,-21,21,18)*fade(85,104,z);
   const wing=bell(15,-23,12,12)*fade(86,100,z);
   const tip=bell(0,-16,12,14)*fade(99,119,z);
-  const smile=bell(26,-53,15,14)*front;
+  // Broad posed smiles informed the original fit, but permanent commissure
+  // lift/width duplicates part of the existing smile controller. The exact
+  // neutral mesh had a 56.8 rig-mm corner span, wider than the mild reference
+  // (54.6). Retain half the photo-driven static residual as a conservative
+  // identity prior; the animation rig supplies the remaining expression.
+  const smile=.5*bell(26,-53,15,14)*front;
   const cheek=bell(38,-19,22,25)*front;
   const bridge=bell(0,5,10,22)*fade(85,100,z);
   const brow=bell(30,36,25,11)*front;
