@@ -39,5 +39,14 @@ export function shape32(x:number,y:number,z:number,d:number[]){
     const r=((u-c[0])/c[3])**2+((y-c[1])/c[4])**2+((z-c[2])/c[5])**2;
     if(r<18)d[c[6]]+=c[7]*Math.exp(-r)*protect*(c[6]===0?side:1);
   }
+  // Glabella, brow tail and lower orbital support from the unglassed view.
+  // The orbital rim follows the lateral brow arc, not the eyelid margin.
+  if(y>-14 && y<80 && z>35){
+    const orbit=(a:number,b:number,w:number,h:number)=>Math.exp(-(((u-a)/w)**2+((y-b)/h)**2));
+    const f=protect*ramp((z-35)/36), tail=orbit(48,34,14,10), medial=orbit(18,35,12,10);
+    d[0]+=f*side*(2.65*tail-1.1*medial);
+    d[1]+=f*(1.65*medial-2.6*tail+side*.5*orbit(37,36,18,11));
+    d[2]+=f*(1.25*orbit(26,2,17,8)-1.65*orbit(32,31,19,12)+1.15*tail);
+  }
   return d;
 }
