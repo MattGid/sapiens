@@ -14,10 +14,11 @@ obs=copy.deepcopy(camera.marks)
 prior=camera.cams.copy()
 initial=np.r_[surface.cams.ravel(),surface.sol['p'].ravel()]
 orig=copy.deepcopy(surface.bounds)
+limit=int(os.environ.get('FIT_MAX_TRIALS','0'))
 samples=[]
 if (out/'samples.jsonl').exists():
  samples=[json.loads(s) for s in (out/'samples.jsonl').read_text().splitlines() if s]
-while time.time()<cutoff-12:
+while time.time()<cutoff-12 and (not limit or len(samples)<limit):
  seed=len(samples)
  rng=np.random.default_rng(seed)
  camera.cams[:,6]=prior[:,6]*np.exp(rng.normal(0,.115,4))
@@ -39,7 +40,7 @@ while time.time()<cutoff-12:
   row=dict(seed=seed,controls=x.tolist(),landmarks=target.tolist(),cameras=c.tolist())
   f.write(json.dumps(row)+'\n')
  samples.append(row)
- if len(samples)<=5 or len(samples)%20==0:
+ if len(samples)<=5 or len(samples)%20==0 or (limit and len(samples)==limit):
   vals=np.array([s['controls'] for s in samples])
   stats=np.percentile(vals,[5,50,95],axis=0).T
   np.savetxt(out/'summary.tmp',stats,fmt='%.5f',header=f'{len(samples)} samples, p05 median p95')

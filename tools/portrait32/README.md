@@ -50,3 +50,9 @@ Run `python mesh_stress.py` after engine and verify. Zero flipped triangles does
 ## Orbital contact-zone preservation
 
 The local compression audit identified three near-collapsed eyelid triangles, including two at the upper central corneal contact patch. `protectOrbit32` attenuates the composed portrait field in the native contact patch before the existing radial clearance projection; the attenuation is smooth and fades away toward the orbital rim. The regression now rejects any rendered triangle below 25% of its prior V2 area (excluding degenerate source triangles). Verify the neutral result in CI, then review eyelid movement in the live renderer before tuning it further.
+
+## Motion-channel and oral geometry regression
+
+`node --experimental-transform-types motion32.mjs` exercises the actual age-32 animation controller for three deterministic seeds, including gaze changes, blinks, cheek/nose interaction and jaw/muscle motion. It checks finite state, controller limits and observed motion. This does not test the rendered GPU deformation. `python mouth_audit.py` compares neutral mouth corners and paired inner/outer lip curves against the original blend; it is diagnostic, not a constraint on smiled aperture.
+
+The optional `FIT_MAX_TRIALS` limits the bootstrap sample count. A finite CI sensitivity check uses the existing derived annotations only and deletes trial files without uploading artifacts. It does not replace the requested local overnight solver or provide evidence of true anatomical accuracy.

@@ -42,3 +42,5 @@ fs.writeFileSync('landmarks32.json',JSON.stringify(landmarks));
 
 fs.writeFileSync('regions32.bin',Buffer.from(b.parca.buffer,b.parca.byteOffset,b.parca.byteLength));
 fs.writeFileSync('region_names32.json',JSON.stringify(b.adlar));
+
+fs.writeFileSync('curves32.json',JSON.stringify(Object.fromEntries(Object.entries(b.sabit.egri).map(([name,ids])=>[name,Array.from(ids,i=>b.asil[i])]))));
