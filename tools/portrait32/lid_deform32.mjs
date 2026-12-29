@@ -50,11 +50,21 @@ for(const seed of [ADAM.tohum,ADAM.tohum+1,ADAM.tohum+2]){
 }
 assert(bins.size>0,'No live controller poses');
 scenarios.push(...bins.values());
+// Candidate response only: add a bounded cheek-driven lower-lid lift,
+// with a smaller upper-lid contribution and blink fade. It is NOT applied
+// to runtime geometry. The mild-smile reference does not establish a
+// unique controller strength, so test two plausible responses.
+const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+const candidateHal=(pose,base,strength)=>Object.fromEntries(['L','R'].map(side=>{
+  const q=base[side], w=smooth(.15,.65,pose.smile)*(1-smooth(.12,.65,pose.closure));
+  const extra=strength*w*(side==='R'?1.15:.85);
+  return [side,{...q,ust:q.ust+.25*extra,alt:q.alt+.75*extra}];
+}));
 const report=[];
 const quantile=(a,q)=>{a.sort((a,b)=>a-b);return a[Math.floor(q*(a.length-1))]};
 for(const pose of scenarios){
  const h=pose.h??Object.fromEntries(['L','R'].map(side=>[side,halBul(pose.open,[pose.x,pose.y],pose.squint,side)]));
- const measured=sets.map(({K,k})=>{
+ const measure=({K,k},h)=>{
    const q=K.konum.slice();kaymaUygula(q,kapakKayma(K,h,k));
    assert(q.every(Number.isFinite),'Nonfinite deformed geometry');
    let gaps=[],closures=[],apertures={};
@@ -92,8 +102,10 @@ for(const pose of scenarios){
    }
    return {gapP05:quantile(gaps,.05),minGap:Math.min(...gaps),penetrations:gaps.filter(v=>v<-.25).length,
      closureP95:closures.length?quantile(closures,.95):null,apertures};
- });
- const {h:_h,...meta}=pose; report.push({pose:meta,original:measured[0],fitted:measured[1]});
+ };
+ const measured=sets.map(set=>measure(set,h));
+ const candidates=pose.live?[1.2,2.0].map(strength=>measure(sets[1],candidateHal(pose,h,strength))):[];
+ const {h:_h,...meta}=pose; report.push({pose:meta,original:measured[0],fitted:measured[1],candidates});
 }
 // Regression threshold is explicitly relative to the original engine.
 const synthetic=report.filter(r=>!r.pose.live), live=report.filter(r=>r.pose.live);
@@ -113,5 +125,15 @@ const liveBins=[0,1,2,3].map(bin=>{
 console.log('Live controller CPU contact and aperture advisory',JSON.stringify({
   poses:live.length, maxAdded:Math.max(...live.map(r=>r.fitted.penetrations-r.original.penetrations)),
   closureRegressions:live.filter(r=>r.fitted.closureP95!==null&&r.original.closureP95!==null&&r.fitted.closureP95-r.original.closureP95>.1).length,liveBins}));
+const target={L:8.13,R:7.82};
+const trials=[1.2,2.0].map((strength,i)=>{
+  const relevant=live.filter(r=>r.pose.smile>=.25&&r.pose.gaze<7&&r.pose.closure<.3&&['L','R'].every(side=>Number.isFinite(r.fitted.apertures[side])&&Number.isFinite(r.candidates[i].apertures[side])));
+  const error=(r,q)=>['L','R'].reduce((sum,side)=>sum+Math.abs(q.apertures[side]-target[side]),0)/2;
+  return {strength,relevant:relevant.length,baseError:med(relevant.map(r=>error(r,r.fitted))),
+    candidateError:med(relevant.map(r=>error(r,r.candidates[i]))),
+    maxAdded:Math.max(...live.map(r=>r.candidates[i].penetrations-r.fitted.penetrations)),
+    closureRegressions:live.filter(r=>r.candidates[i].closureP95!==null&&r.fitted.closureP95!==null&&r.candidates[i].closureP95-r.fitted.closureP95>.1).length};
+});
+console.log('Unapplied smile lid response candidates',JSON.stringify(trials));
 const worst=synthetic.reduce((a,b)=>b.fitted.gapP05-b.original.gapP05<a.fitted.gapP05-a.original.gapP05?b:a);
 console.log(JSON.stringify({poses:synthetic.length,wetEdgeSamples:synthetic.length*172*2,worstRelativeGap:worst,closures:report.filter(r=>r.pose.open===0),maxAddedPenetrations:Math.max(...synthetic.map(r=>r.fitted.penetrations-r.original.penetrations))}));
